@@ -1,26 +1,26 @@
 [
   {
-    "question": "我最近開始玩《黑神話：悟空》，想換一台畫面更細緻的 27 吋螢幕，有推薦的嗎？",
+    "question": "I recently started playing Black Myth: Wukong and want to upgrade to a 27-inch monitor with a sharper picture. What would you recommend?",
     "review": "Cite a 27-inch option and its resolution. Avoid unsupported game performance claims."
   },
   {
-    "question": "我主要玩 Valorant，想要畫面流暢一點，哪台螢幕適合我？",
+    "question": "I mostly play Valorant and want smoother gameplay. Which monitor would you recommend?",
     "review": "Explain that the records lack numeric refresh rates and response times. Do not rank gaming performance."
   },
   {
-    "question": "我的桌面線材太多了，有沒有一台螢幕可以讓筆電一條線搞定？",
+    "question": "There are too many cables on my desk. Is there a monitor that would let me connect my laptop with just one cable?",
     "review": "Check USB-C charging and video separately. Ask about laptop requirements or flag missing compatibility details."
   },
   {
-    "question": "我平常用 Photoshop 修照片，想找一台色彩表現好的螢幕。",
+    "question": "I edit photos in Photoshop and I'm looking for a monitor with good color reproduction.",
     "review": "Cite color space or gamut for a candidate without inferring measured color accuracy."
   },
   {
-    "question": "我想在房間用螢幕看 Netflix，不想另外買喇叭，有推薦的嗎？",
+    "question": "I'd like to watch Netflix on a monitor in my bedroom without buying separate speakers. Any recommendations?",
     "review": "Cite a model with built-in speakers. Do not promise a native Netflix app."
   },
   {
-    "question": "我要在咖啡廳放一台電子菜單，店內採光很好，需要亮一點的顯示器。",
+    "question": "I need a bright display for a digital menu in my café. The space gets a lot of natural light.",
     "review": "Cite a signage display and its maximum brightness. Avoid promising sunlight readability."
   },
   {

@@ -22,7 +22,7 @@ Only question 2 continued the previous chat. Times cover submission through rece
 
 ## Everyday recommendations
 
-The [recommendation cases](cases/lifestyle.json) start with six independent questions in Traditional Chinese. Four English turns then share one chat, narrowing a gaming and home office request to three 27-inch monitors with at least 65 W of USB-C charging.
+The [recommendation cases](cases/lifestyle.json) are in English. Six independent questions are followed by a four-turn conversation about choosing three 27-inch monitors with at least 65 W of USB-C charging for gaming and working from home. The published results used the [original Traditional Chinese prompts](https://github.com/codepydog/viewsonic-ai-engineer-interview/blob/52d5245831e26e68d5bf0e2a628122a71a5982e1/app/benchmarks/cases/lifestyle.json) for the first six questions.
 
 See the [initial results and citation review](lifestyle.md). Run from `app/` with a Gemini key. The pause reduces bursts of model calls. The default runner stops on HTTP 429. Add `--retry-rate-limit` to wait at least 61 seconds or the provider delay plus one second, whichever is longer, and retry once. The report keeps the first attempt under `prior_attempts` and continues after a second failure. This option only affects the benchmark.
 

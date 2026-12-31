@@ -1,6 +1,6 @@
 # Everyday recommendations
 
-This trial used Gemini 3.5 Flash-Lite, the local FastAPI test client and 247 ENERGY STAR records. The [questions and review criteria](cases/lifestyle.json) allow multiple valid recommendations. Times exclude pauses. Each independent question ran in a new chat.
+This trial used Gemini 3.5 Flash-Lite, the local FastAPI test client and 247 ENERGY STAR records. The [original questions and review criteria](https://github.com/codepydog/viewsonic-ai-engineer-interview/blob/52d5245831e26e68d5bf0e2a628122a71a5982e1/app/benchmarks/cases/lifestyle.json) allow multiple valid recommendations. Times exclude pauses. Each independent question ran in a new chat.
 
 ## Independent questions
 
