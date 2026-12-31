@@ -24,6 +24,7 @@ from sqlalchemy import URL, create_engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.pool import NullPool
 
+from backend.agent.search import DocumentSearch
 from backend.config import Settings
 from backend.database import count_documents, get_source, model_paths
 
@@ -148,9 +149,7 @@ class _Turn:
             args["encoding"] = "utf-8"
             args["start_line"] = first
             args["end_line"] = min(last, first + 119)
-        elif function_name == "search_content":
-            args["limit"] = min(max(1, int(args.get("limit") or 10)), 10)
-        elif ".." in (args.get("pattern") or ""):
+        elif function_name == "list_files" and ".." in (args.get("pattern") or ""):
             self.failure = "search"
             return "Use a filename pattern inside the document folder."
         start = perf_counter()
@@ -250,7 +249,7 @@ async def ask(
     )
     model.metrics = turn.metrics
     model.max_calls = settings.tool_limit + 1
-    workspace = Workspace(root=settings.documents, allowed=["list", "search", "read"], confirm=[])
+    workspace = Workspace(root=settings.documents, allowed=["list", "read"], confirm=[])
     preflight = perf_counter()
     with _chat(settings) as db:
         if not count_documents(settings) or not settings.documents.is_dir():
@@ -269,13 +268,13 @@ async def ask(
             id="viewsonic",
             model=model,
             instructions=instructions,
-            tools=[workspace],
+            tools=[workspace, DocumentSearch(settings.documents).search_content],
             tool_hooks=[turn.track],
             post_hooks=[turn.verify],
             tool_call_limit=settings.tool_limit,
             db=db,
             add_history_to_context=True,
-            num_history_runs=3,
+            num_history_runs=10,
             store_tool_messages=False,
             output_schema=Draft,
             telemetry=False,

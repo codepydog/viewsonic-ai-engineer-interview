@@ -1,6 +1,6 @@
 # Development
 
-Use Python 3.14 with [uv](https://docs.astral.sh/uv/), Node.js 24 and npm. Run development and test commands from `app/` with the [local documents](documents.md) in place.
+Use Python 3.14 with [uv](https://docs.astral.sh/uv/), Node.js 24, npm and GNU grep. The Docker image already includes GNU grep. For local development, check `grep --version`. On Windows, Git Bash includes GNU grep. Run development and test commands from `app/` with the [local documents](documents.md) in place.
 
 ```sh
 uv sync --locked

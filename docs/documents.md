@@ -37,4 +37,4 @@ Import merges files by relative path and regenerates `../documents/INDEX.md` and
 
 ## Search limits
 
-Workspace returns up to ten matching files per keyword search. It skips files larger than 500 KiB in content searches. The agent can still find these files by name and read specific lines.
+The search tool uses GNU grep to find literal text in Markdown files, ignoring case and excluding the generated index. It returns the first matching line from up to ten files in path order. Agno Workspace reads the original lines for verification.

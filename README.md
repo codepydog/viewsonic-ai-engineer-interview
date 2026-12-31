@@ -2,8 +2,6 @@
 
 This assistant answers questions about ViewSonic products, cites the original passages and tells users when it cannot find supporting evidence.
 
-See the [requirements checklist](docs/REQUIREMENTS_CHECKLIST.md) for the assignment requirements and system design questions.
-
 ## Quick start
 
 The demo uses 247 display records. On a fresh checkout, [prepare the documents](docs/documents.md) first. The `documents/` folder is excluded from Git.
@@ -29,4 +27,9 @@ Open [localhost:8000](http://localhost:8000). For a temporary key, open **Settin
 
 Gemini guides the agent’s search through local files. SQLite stores the document catalog and chat history. Before showing an answer, the backend checks each citation and extracts the original text from the file.
 
-[Architecture and design decisions](ARCHITECTURE.md) · [Benchmarks](app/benchmarks/README.md) · [Documents](docs/documents.md) · [Development and testing](docs/development.md)
+- [Architecture and design decisions](ARCHITECTURE.md)
+- [Benchmarks](app/benchmarks/README.md)
+- [Documents](docs/documents.md)
+- [Development and testing](docs/development.md)
+
+See the [requirements checklist](docs/REQUIREMENTS_CHECKLIST.md) for the assignment requirements and system design questions.

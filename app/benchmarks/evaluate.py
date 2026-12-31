@@ -1,4 +1,4 @@
-"""Run local Workspace probes or explicitly opt in to paid Gemini requests."""
+"""Run local search probes or explicitly opt in to paid Gemini requests."""
 
 import argparse
 import json
@@ -8,8 +8,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter, sleep
 from typing import Any
 
-from agno.tools.workspace import Workspace
-
+from backend.agent.search import DocumentSearch
 from backend.config import Settings
 from backend.database import document_paths, read_metadata
 
@@ -21,9 +20,12 @@ def matches(pattern: str, text: str) -> bool:
     return re.search(pattern, text, re.IGNORECASE | re.DOTALL) is not None
 
 
-def probe(workspace: Workspace, evidence: Row, paths: dict[str, str]) -> Row:
+def probe(search: DocumentSearch, evidence: Row, paths: dict[str, str]) -> Row:
     start = perf_counter()
-    hits = json.loads(workspace.search_content(query=evidence["query"]))["files"]
+    result = search.search_content(query=evidence["query"])
+    if result.startswith("Error"):
+        raise RuntimeError(f"{result}. Check that GNU grep is installed.")
+    hits = json.loads(result)["files"]
     elapsed = (perf_counter() - start) * 1000
     path = paths.get(evidence["url"])
     rank = next((i for i, hit in enumerate(hits, 1) if hit["file"] == path), None)
@@ -154,8 +156,8 @@ def main() -> None:
                 sum(r["estimated_usd"] for r in rows) / grounded
             )
     else:
-        workspace = Workspace(root=root, allowed=["search"], confirm=[])
-        probes = [probe(workspace, item, paths) for item in evidence]
+        search = DocumentSearch(root)
+        probes = [probe(search, item, paths) for item in evidence]
         report.update(
             mode="offline", probes=probes, hits=sum(p["rank"] is not None for p in probes)
         )

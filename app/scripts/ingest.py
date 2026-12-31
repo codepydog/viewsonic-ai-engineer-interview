@@ -116,9 +116,6 @@ def ingest(root: Path, db: Path, source: Path | None = None, *, check: bool = Fa
         print(f"{len(files)} documents, {sum(sizes)} bytes, largest {max(sizes)} bytes")
         for category, count in sorted(Counter(path.parent.name for path in files).items()):
             print(f"{category}: {count}")
-        for path, size in zip(files, sizes, strict=True):
-            if size > 500 * 1024:
-                print(f"Warning: {path} exceeds Agno's 500 KiB content search limit")
         if check:
             if index.read_text(encoding="utf-8") != rendered:
                 raise ValueError(f"Stale index: {index}")

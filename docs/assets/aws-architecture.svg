@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="aws-architecture-title aws-architecture-desc" viewBox="0 0 1440 740" width="1440" height="740" id="aws-architecture-root">
+<title id="aws-architecture-title">ViewSonic product assistant on AWS</title>
+<desc id="aws-architecture-desc">A load balancer routes browser requests to ECS tasks on Fargate that share chat history in RDS, search a local copy of S3 documents and call Gemini.</desc>
+<defs><marker id="aws-architecture-tip" orient="auto-start-reverse" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M1 1L7 4 1 7" fill="none" stroke="#bbc8d9" stroke-width="1.4"/></marker></defs>
+<rect width="1440" height="740" rx="14" fill="#101216"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#f5f7fc" text-anchor="middle">
+<rect x="494" y="254" width="918" height="296" fill="#131821" stroke="#8196bb" stroke-width="2" stroke-dasharray="8 6" rx="15"/>
+<rect x="30.0" y="31.0" width="204" height="74" rx="10" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<rect x="38.0" y="39.0" width="204" height="74" rx="10" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<rect x="46.0" y="47.0" width="204" height="74" rx="10" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<text x="148" y="80" font-size="20" fill="#f5f7fc" font-weight="600" text-anchor="middle">Documents</text>
+<text x="148" y="105" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">ViewSonic website</text>
+<path d="M257 84 H1064" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<text x="663" y="70" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Import and publish a versioned snapshot</text>
+<g aria-hidden="true" transform="translate(1080 52) scale(0.8)"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g fill="#7AA116">
+            <rect x="0" y="0" width="80" height="80"></rect>
+        </g>
+        <g transform="translate(12.999900, 11.999600)" fill="#FFFFFF">
+            <path d="M47.836,30.893 L48.22,28.189 C51.761,30.31 51.807,31.186 51.8060132,31.21 C51.8,31.215 51.196,31.719 47.836,30.893 L47.836,30.893 Z M45.893,30.353 C39.773,28.501 31.25,24.591 27.801,22.961 C27.801,22.947 27.805,22.934 27.805,22.92 C27.805,21.595 26.727,20.517 25.401,20.517 C24.077,20.517 22.999,21.595 22.999,22.92 C22.999,24.245 24.077,25.323 25.401,25.323 C25.983,25.323 26.511,25.106 26.928,24.761 C30.986,26.682 39.443,30.535 45.608,32.355 L43.17,49.561 C43.163,49.608 43.16,49.655 43.16,49.702 C43.16,51.217 36.453,54 25.494,54 C14.419,54 7.641,51.217 7.641,49.702 C7.641,49.656 7.638,49.611 7.632,49.566 L2.538,12.359 C6.947,15.394 16.43,17 25.5,17 C34.556,17 44.023,15.4 48.441,12.374 L45.893,30.353 Z M2,8.478 C2.072,7.162 9.634,2 25.5,2 C41.364,2 48.927,7.161 49,8.478 L49,8.927 C48.13,11.878 38.33,15 25.5,15 C12.648,15 2.843,11.868 2,8.913 L2,8.478 Z M51,8.5 C51,5.035 41.066,0 25.5,0 C9.934,0 0,5.035 0,8.5 L0.094,9.254 L5.642,49.778 C5.775,54.31 17.861,56 25.494,56 C34.966,56 45.029,53.822 45.159,49.781 L47.555,32.884 C48.888,33.203 49.985,33.366 50.866,33.366 C52.049,33.366 52.849,33.077 53.334,32.499 C53.732,32.025 53.884,31.451 53.77,30.84 C53.511,29.456 51.868,27.964 48.522,26.055 L50.898,9.293 L51,8.5 Z"></path>
+        </g>
+    </g>
+</g>
+<text x="1160" y="80" font-size="21" fill="#f5f7fc" font-weight="600" text-anchor="start">Amazon S3</text>
+<text x="1160" y="107" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="start">Document snapshots</text>
+<g aria-hidden="true" transform="translate(659 141) scale(0.8)"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g fill="#C925D1">
+            <rect x="0" y="0" width="80" height="80"></rect>
+        </g>
+        <path d="M15.414,14 L24.707,23.293 L23.293,24.707 L14,15.414 L14,23 L12,23 L12,13 C12,12.448 12.447,12 13,12 L23,12 L23,14 L15.414,14 Z M68,13 L68,23 L66,23 L66,15.414 L56.707,24.707 L55.293,23.293 L64.586,14 L57,14 L57,12 L67,12 C67.553,12 68,12.448 68,13 L68,13 Z M66,57 L68,57 L68,67 C68,67.552 67.553,68 67,68 L57,68 L57,66 L64.586,66 L55.293,56.707 L56.707,55.293 L66,64.586 L66,57 Z M65.5,39.213 C65.5,35.894 61.668,32.615 55.25,30.442 L55.891,28.548 C63.268,31.045 67.5,34.932 67.5,39.213 C67.5,43.495 63.268,47.383 55.89,49.879 L55.249,47.984 C61.668,45.812 65.5,42.534 65.5,39.213 L65.5,39.213 Z M14.556,39.213 C14.556,42.393 18.143,45.585 24.152,47.753 L23.473,49.634 C16.535,47.131 12.556,43.333 12.556,39.213 C12.556,35.094 16.535,31.296 23.473,28.792 L24.152,30.673 C18.143,32.842 14.556,36.034 14.556,39.213 L14.556,39.213 Z M24.707,56.707 L15.414,66 L23,66 L23,68 L13,68 C12.447,68 12,67.552 12,67 L12,57 L14,57 L14,64.586 L23.293,55.293 L24.707,56.707 Z M40,31.286 C32.854,31.286 29,29.44 29,28.686 C29,27.931 32.854,26.086 40,26.086 C47.145,26.086 51,27.931 51,28.686 C51,29.44 47.145,31.286 40,31.286 L40,31.286 Z M40.029,39.031 C33.187,39.031 29,37.162 29,36.145 L29,31.284 C31.463,32.643 35.832,33.286 40,33.286 C44.168,33.286 48.537,32.643 51,31.284 L51,36.145 C51,37.163 46.835,39.031 40.029,39.031 L40.029,39.031 Z M40.029,46.667 C33.187,46.667 29,44.798 29,43.781 L29,38.862 C31.431,40.291 35.742,41.031 40.029,41.031 C44.292,41.031 48.578,40.292 51,38.867 L51,43.781 C51,44.799 46.835,46.667 40.029,46.667 L40.029,46.667 Z M40,53.518 C32.883,53.518 29,51.605 29,50.622 L29,46.498 C31.431,47.927 35.742,48.667 40.029,48.667 C44.292,48.667 48.578,47.929 51,46.503 L51,50.622 C51,51.605 47.117,53.518 40,53.518 L40,53.518 Z M40,24.086 C33.739,24.086 27,25.525 27,28.686 L27,50.622 C27,53.836 33.54,55.518 40,55.518 C46.46,55.518 53,53.836 53,50.622 L53,28.686 C53,25.525 46.261,24.086 40,24.086 L40,24.086 Z" fill="#FFFFFF"></path>
+    </g>
+</g>
+<text x="739" y="169" font-size="21" fill="#f5f7fc" font-weight="600" text-anchor="start">Amazon RDS for PostgreSQL</text>
+<text x="739" y="196" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="start">Shared chat history</text>
+<path d="M804 215 V397" fill="none" stroke="#bbc8d9" stroke-width="2" marker-start="url(#aws-architecture-tip)" marker-end="url(#aws-architecture-tip)"/>
+<text x="903" y="236" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Read / write</text>
+<path d="M1220 127 V272" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<text x="1302" y="202" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">At startup</text>
+<g aria-hidden="true" transform="translate(548 275) scale(0.525)"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g fill="#ED7100">
+            <rect x="0" y="0" width="80" height="80"></rect>
+        </g>
+        <path d="M64,48.2340095 L56,43.4330117 L56,32.0000169 C56,31.6440171 55.812,31.3150172 55.504,31.1360173 L44,24.4260204 L44,14.7520248 L64,26.5710194 L64,48.2340095 Z M65.509,25.13902 L43.509,12.139026 C43.199,11.9560261 42.818,11.9540261 42.504,12.131026 C42.193,12.3090259 42,12.6410257 42,13.0000256 L42,25.0000201 C42,25.3550199 42.189,25.6840198 42.496,25.8640197 L54,32.5740166 L54,44.0000114 C54,44.3510113 54.185,44.6770111 54.486,44.857011 L64.486,50.8570083 C64.644,50.9520082 64.822,51 65,51 C65.17,51 65.34,50.9570082 65.493,50.8700083 C65.807,50.6930084 66,50.3600085 66,50 L66,26.0000196 C66,25.6460198 65.814,25.31902 65.509,25.13902 L65.509,25.13902 Z M40.445,66.863001 L17,54.3990067 L17,26.5710194 L37,14.7520248 L37,24.4510204 L26.463,31.1560173 C26.175,31.3400172 26,31.6580171 26,32.0000169 L26,49.0000091 C26,49.373009 26.208,49.7150088 26.538,49.8870087 L39.991,56.8870055 C40.28,57.0370055 40.624,57.0380055 40.912,56.8880055 L53.964,50.1440086 L61.996,54.9640064 L40.445,66.863001 Z M64.515,54.1420068 L54.515,48.1420095 C54.217,47.9640096 53.849,47.9520096 53.541,48.1120095 L40.455,54.8730065 L28,48.3930094 L28,32.5490167 L38.537,25.8440197 C38.825,25.6600198 39,25.3420199 39,25.0000201 L39,13.0000256 C39,12.6410257 38.808,12.3090259 38.496,12.131026 C38.184,11.9540261 37.802,11.9560261 37.491,12.139026 L15.491,25.13902 C15.187,25.31902 15,25.6460198 15,26.0000196 L15,55 C15,55.3690062 15.204,55.7090061 15.53,55.883006 L39.984,68.8830001 C40.131,68.961 40.292,69 40.453,69 C40.62,69 40.786,68.958 40.937,68.8750001 L64.484,55.875006 C64.797,55.7020061 64.993,55.3750062 65.0001416,55.0180064 C65.006,54.6600066 64.821,54.3260067 64.515,54.1420068 L64.515,54.1420068 Z" fill="#FFFFFF"></path>
+    </g>
+</g>
+<g aria-hidden="true" transform="translate(598 275) scale(0.525)"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g fill="#ED7100">
+            <rect x="0" y="0" width="80" height="80"></rect>
+        </g>
+        <path d="M52,56.523 L52,51.677 L55,50.477 L55,55.323 L52,56.523 Z M47,50.477 L50,51.677 L50,56.523 L47,55.323 L47,50.477 Z M41,63.523 L41,58.677 L44,57.477 L44,62.323 L41,63.523 Z M36,57.477 L39,58.677 L39,63.523 L36,62.323 L36,57.477 Z M30,56.523 L30,51.677 L33,50.477 L33,55.323 L30,56.523 Z M25,50.477 L28,51.677 L28,56.523 L25,55.323 L25,50.477 Z M29,48.077 L31.308,49 L29,49.923 L26.692,49 L29,48.077 Z M40,55.077 L42.308,56 L40,56.923 L37.692,56 L40,55.077 Z M51,48.077 L53.308,49 L51,49.923 L48.692,49 L51,48.077 Z M56.371,48.071 L51.371,46.071 C51.133,45.977 50.867,45.977 50.629,46.071 L45.629,48.071 C45.249,48.224 45,48.591 45,49 L45,54.923 L40.371,53.071 C40.133,52.977 39.867,52.977 39.629,53.071 L35,54.923 L35,49 C35,48.591 34.751,48.224 34.371,48.071 L29.371,46.071 C29.133,45.977 28.867,45.977 28.629,46.071 L23.629,48.071 C23.249,48.224 23,48.591 23,49 L23,56 C23,56.409 23.249,56.776 23.629,56.929 L28.629,58.929 C28.748,58.976 28.874,59 29,59 C29.126,59 29.252,58.976 29.371,58.929 L34,57.077 L34,63 C34,63.409 34.249,63.776 34.629,63.929 L39.629,65.929 C39.748,65.976 39.874,66 40,66 C40.126,66 40.252,65.976 40.371,65.929 L45.371,63.929 C45.751,63.776 46,63.409 46,63 L46,57.077 L50.629,58.929 C50.748,58.976 50.874,59 51,59 C51.126,59 51.252,58.976 51.371,58.929 L56.371,56.929 C56.751,56.776 57,56.409 57,56 L57,49 C57,48.591 56.751,48.224 56.371,48.071 L56.371,48.071 Z M65,35.938 C65,41.783 52.119,44.938 40,44.938 C27.881,44.938 15,41.783 15,35.938 C15,33.147 18.095,30.69 23.715,29.019 L24.285,30.936 C19.791,32.272 17,34.189 17,35.938 C17,39.249 26.445,42.938 40,42.938 C53.555,42.938 63,39.249 63,35.938 C63,34.189 60.209,32.272 55.715,30.936 L56.285,29.019 C61.905,30.69 65,33.147 65,35.938 L65,35.938 Z M40,17.071 L50.214,21 L40,24.929 L29.786,21 L40,17.071 Z M50.58,36.842 C48.694,37.686 45.528,38.669 41,38.801 L41,26.687 L52,22.457 L52,34.648 C52,35.599 51.444,36.46 50.58,36.842 L50.58,36.842 Z M28,34.648 L28,22.457 L39,26.687 L39,38.801 C34.472,38.669 31.306,37.686 29.416,36.84 C28.556,36.46 28,35.599 28,34.648 L28,34.648 Z M28.604,38.667 C30.805,39.652 34.569,40.827 40,40.827 C45.431,40.827 49.195,39.652 51.393,38.669 C52.977,37.968 54,36.39 54,34.648 L54,21 C54,20.586 53.745,20.215 53.359,20.066 L40.359,15.066 C40.127,14.978 39.873,14.978 39.641,15.066 L26.641,20.066 C26.255,20.215 26,20.586 26,21 L26,34.648 C26,36.39 27.023,37.968 28.604,38.667 L28.604,38.667 Z" fill="#FFFFFF"></path>
+    </g>
+</g>
+<text x="548" y="343" font-size="20" fill="#f5f7fc" font-weight="600" text-anchor="start">Amazon ECS</text>
+<text x="548" y="366" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="start">on AWS Fargate</text>
+<text x="922" y="299" font-size="19" fill="#f5f7fc" font-weight="600" text-anchor="middle">Application replicas</text>
+<text x="922" y="326" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">FastAPI + Agno</text>
+<rect x="1070.0" y="280.0" width="300" height="76" rx="10" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<text x="1220" y="313" font-size="20" fill="#f5f7fc" font-weight="600" text-anchor="middle">Local documents</text>
+<text x="1220" y="338" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">SQLite catalog</text>
+<path d="M1220 362 V402" fill="none" stroke="#bbc8d9" stroke-width="2" marker-start="url(#aws-architecture-tip)" marker-end="url(#aws-architecture-tip)"/>
+<text x="1315" y="388" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Search / read</text>
+<rect x="696.0" y="405.0" width="216" height="94" rx="10" fill="#182340" stroke="#7294ff" stroke-width="2"/>
+<text x="804" y="460" font-size="25" fill="#f5f7fc" font-weight="600" text-anchor="middle">Agent</text>
+<rect x="1092.5" y="408.0" width="255" height="88" rx="10" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<text x="1220" y="448" font-size="22" fill="#f5f7fc" font-weight="600" text-anchor="middle">Search Tool</text>
+<text x="1220" y="475" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">GNU grep + Workspace</text>
+<path d="M919 431 H1085" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<text x="1002" y="419" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Call</text>
+<path d="M1085 477 H919" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<text x="1002" y="505" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Documents</text>
+<rect x="27.0" y="406.0" width="198" height="92" rx="10" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<text x="126" y="448" font-size="22" fill="#f5f7fc" font-weight="600" text-anchor="middle">User</text>
+<text x="126" y="476" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">React web UI</text>
+<path d="M232 431 H368" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<text x="300" y="418" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Question</text>
+<path d="M368 477 H232" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<text x="300" y="505" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Answer</text>
+<g aria-hidden="true" transform="translate(380 416) scale(0.9)"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g fill="#8C4FFF">
+            <rect x="0" y="0" width="80" height="80"></rect>
+        </g>
+        <path d="M30,53 C22.832,53 17,47.168 17,40 C17,32.832 22.832,27 30,27 C37.168,27 43,32.832 43,40 C43,47.168 37.168,53 30,53 M60,59 C60,61.206 58.206,63 56,63 C53.794,63 52,61.206 52,59 C52,56.794 53.794,55 56,55 C58.206,55 60,56.794 60,59 M56,17 C58.206,17 60,18.794 60,21 C60,23.206 58.206,25 56,25 C53.794,25 52,23.206 52,21 C52,18.794 53.794,17 56,17 M59,36 C61.206,36 63,37.794 63,40 C63,42.206 61.206,44 59,44 C56.794,44 55,42.206 55,40 C55,37.794 56.794,36 59,36 M44.949,41 L53.09,41 C53.568,43.833 56.033,46 59,46 C62.309,46 65,43.309 65,40 C65,36.691 62.309,34 59,34 C56.033,34 53.568,36.167 53.09,39 L44.949,39 C44.823,37.099 44.344,35.297 43.572,33.654 L52.446,25.823 C53.442,26.559 54.669,27 56,27 C59.309,27 62,24.309 62,21 C62,17.691 59.309,15 56,15 C52.691,15 50,17.691 50,21 C50,22.256 50.389,23.421 51.051,24.386 L42.581,31.859 C39.904,27.738 35.271,25 30,25 C21.729,25 15,31.729 15,40 C15,48.271 21.729,55 30,55 C35.271,55 39.904,52.262 42.581,48.141 L51.051,55.614 C50.389,56.579 50,57.744 50,59 C50,62.309 52.691,65 56,65 C59.309,65 62,62.309 62,59 C62,55.691 59.309,53 56,53 C54.669,53 53.442,53.441 52.446,54.177 L43.572,46.346 C44.344,44.703 44.823,42.901 44.949,41" fill="#FFFFFF"></path>
+    </g>
+</g>
+<text x="416" y="522" font-size="19" fill="#f5f7fc" font-weight="600" text-anchor="middle">Application</text>
+<text x="416" y="546" font-size="19" fill="#f5f7fc" font-weight="600" text-anchor="middle">Load Balancer</text>
+<path d="M464 431 H687" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<text x="594" y="418" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Route request</text>
+<path d="M687 477 H464" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<text x="594" y="505" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Answer + sources</text>
+<path d="M770 506 V631" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<path d="M838 631 V506" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<text x="630" y="592" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Question + tool results</text>
+<text x="990" y="592" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Tool requests or answer</text>
+<rect x="684.0" y="639.0" width="240" height="76" rx="10" fill="#182340" stroke="#7294ff" stroke-width="2"/>
+<text x="804" y="685" font-size="23" fill="#f5f7fc" font-weight="600" text-anchor="middle">Gemini API</text>
+<g aria-hidden="true" transform="translate(1080 645) scale(0.8)"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g fill="#DD344C">
+            <rect x="0" y="0" width="80" height="80"></rect>
+        </g>
+        <path d="M38.76,43.36 C38.76,44.044 39.317,44.6 40,44.6 C40.684,44.6 41.24,44.044 41.24,43.36 C41.24,42.676 40.684,42.12 40,42.12 C39.317,42.12 38.76,42.676 38.76,43.36 L38.76,43.36 Z M36.76,43.36 C36.76,41.573 38.213,40.12 40,40.12 C41.787,40.12 43.24,41.573 43.24,43.36 C43.24,44.796 42.296,46.002 41,46.426 L41,49 L39,49 L39,46.426 C37.704,46.002 36.76,44.796 36.76,43.36 L36.76,43.36 Z M49,38 L31,38 L31,51 L49,51 L49,48 L46,48 L46,46 L49,46 L49,43 L46,43 L46,41 L49,41 L49,38 Z M34,36 L45.999,36 L46,31 C46.001,28.384 43.143,26.002 40.004,26 L40.001,26 C38.472,26 36.928,26.574 35.763,27.575 C34.643,28.537 34,29.786 34,31.001 L34,36 Z M48,31.001 L47.999,36 L50,36 C50.553,36 51,36.448 51,37 L51,52 C51,52.552 50.553,53 50,53 L30,53 C29.447,53 29,52.552 29,52 L29,37 C29,36.448 29.447,36 30,36 L32,36 L32,31 C32.001,29.202 32.897,27.401 34.459,26.058 C35.982,24.75 38.001,24 40.001,24 L40.004,24 C44.265,24.002 48.001,27.273 48,31.001 L48,31.001 Z M19.207,55.049 L20.828,53.877 C18.093,50.097 16.581,45.662 16.396,41 L19,41 L19,39 L16.399,39 C16.598,34.366 18.108,29.957 20.828,26.198 L19.207,25.025 C16.239,29.128 14.599,33.942 14.399,39 L12,39 L12,41 L14.396,41 C14.582,46.086 16.224,50.926 19.207,55.049 L19.207,55.049 Z M53.838,59.208 C50.069,61.936 45.648,63.446 41,63.639 L41,61 L39,61 L39,63.639 C34.352,63.447 29.93,61.937 26.159,59.208 L24.988,60.828 C29.1,63.805 33.928,65.445 39,65.639 L39,68 L41,68 L41,65.639 C46.072,65.445 50.898,63.805 55.01,60.828 L53.838,59.208 Z M26.159,20.866 C29.93,18.138 34.352,16.628 39,16.436 L39,19 L41,19 L41,16.436 C45.648,16.628 50.069,18.138 53.838,20.866 L55.01,19.246 C50.898,16.27 46.072,14.63 41,14.436 L41,12 L39,12 L39,14.436 C33.928,14.629 29.1,16.269 24.988,19.246 L26.159,20.866 Z M65.599,39 C65.399,33.942 63.759,29.128 60.79,25.025 L59.169,26.198 C61.89,29.957 63.4,34.366 63.599,39 L61,39 L61,41 L63.602,41 C63.416,45.662 61.905,50.097 59.169,53.877 L60.79,55.049 C63.774,50.926 65.415,46.086 65.602,41 L68,41 L68,39 L65.599,39 Z M56.386,25.064 L64.226,17.224 L62.812,15.81 L54.972,23.65 L56.386,25.064 Z M23.612,55.01 L15.772,62.85 L17.186,64.264 L25.026,56.424 L23.612,55.01 Z M28.666,27.253 L13.825,12.413 L12.411,13.827 L27.252,28.667 L28.666,27.253 Z M54.193,52.78 L67.586,66.173 L66.172,67.587 L52.779,54.194 L54.193,52.78 Z" fill="#FFFFFF"></path>
+    </g>
+</g>
+<text x="1160" y="673" font-size="21" fill="#f5f7fc" font-weight="600" text-anchor="start">AWS Secrets Manager</text>
+<text x="1160" y="700" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="start">Gemini API key</text>
+<path d="M1220 634 V557" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
+<text x="1304" y="603" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">At startup</text>
+</g></svg>

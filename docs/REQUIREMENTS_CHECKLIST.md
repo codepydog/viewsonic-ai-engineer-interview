@@ -22,13 +22,13 @@ Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERG
 
 ## System design questions
 
-The [architecture document](../ARCHITECTURE.md) addresses the five questions used to evaluate the design.
+Check each item after the current version of the corresponding section in [ARCHITECTURE.md](../ARCHITECTURE.md) has been reviewed and approved.
 
-- [x] **Diagram**. How does data flow between the web page, backend, database and Gemini?
-- [x] **Decisions**. Why choose this database, model, framework and retrieval method? What does each choice gain, and why reject two alternatives for each?
-- [x] **Failure cases**. How does the system handle slow, unavailable or rate-limited Gemini, database outages and invalid input? Which production failures are most likely, and how can they be prevented?
-- [x] **Latency**. How much time did each stage of a measured request take? What would reduce the delay?
-- [x] **Scale**. What breaks first at 100 times the load? What would change, and how would the system run on AWS?
+- [ ] **Diagram**. How does data flow between the web page, backend, database and Gemini?
+- [ ] **Decisions**. Why choose this database, model, framework and retrieval method? What does each choice gain, and why reject two alternatives for each?
+- [ ] **Failure cases**. How does the system handle slow, unavailable or rate-limited Gemini, database outages and invalid input? Which production failures are most likely, and how can they be prevented?
+- [ ] **Latency**. How much time did each stage of a measured request take? What would reduce the delay?
+- [ ] **Scale**. What breaks first at 100 times the load? What would change, and how would the system run on AWS?
 
 ## [README.md](../README.md)
 

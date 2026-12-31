@@ -2,72 +2,85 @@
 
 System design starts with understanding the needs and goals of the people who will use the system. The assignment leaves the target audience and the problem open, so the starting point was to look at the requirements in the context of ViewSonic’s business.
 
-The goal is to help users quickly answer product questions and verify the answers against ViewSonic’s documentation (similar to ViewSonic’s virtual assistant, [Finchy](https://www.viewsonic.com/jp/environmental-social-governance/service)).
+The assignment allows public documents from any field. I believe ViewSonic’s own documentation makes the assignment more relevant to the company’s business. For example, a customer who wants to charge a laptop through a monitor needs to know how much power that model can deliver over USB-C. Citing the relevant specification lets the customer verify both the wattage and the model it applies to.
+
+With that in mind, I define the goal of this assignment as **helping users quickly find answers to product questions and verify them against the original documents** (similar to ViewSonic’s virtual assistant, [Finchy](https://www.viewsonic.com/jp/environmental-social-governance/service)).
 
 # 2. High-Level Architecture
 
-To help users find and verify answers in one place, the system pairs a web interface with an agent that can search ViewSonic’s documentation.
+A useful answer needs two things. It must apply to the right product, and the user must be able to check the original text.
 
-**Data sources.** The target collection includes ViewSonic’s [product manuals](https://manuals.viewsonic.com/), [FAQs](https://support.viewsonic.com/en/support/solutions) and [warranty policies](https://www.viewsonic.com/limited-warranties/). Import authorized documents before deployment. Local Markdown files preserve the original text. SQLite maps each file to product models and the official source URL. The development evaluation used a separate set of 247 public [ENERGY STAR display records](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468) for ViewSonic products while redistribution permission is pending.
+**Where does the information come from?** The intended sources are ViewSonic’s [manuals](https://manuals.viewsonic.com/), [FAQs](https://support.viewsonic.com/en/support/solutions) and [warranty policies](https://www.viewsonic.com/limited-warranties/). While redistribution permission is pending, the [local demo](docs/documents.md) uses 247 public ENERGY STAR records for ViewSonic displays. These records cover specifications such as charging power. They cannot establish warranty terms.
 
-**Question flow.** The backend sends the question to Gemini with up to five candidate paths when a product identifier matches the SQLite catalog exactly. Gemini chooses which files to read or what to search for. The backend runs the tools locally and returns results to Gemini. The web interface displays the answer with original excerpts and source links. If the search finds no supporting evidence, the agent says so.
+**How does a question become an answer?** FastAPI serves the React interface. The application runs locally in Docker and calls the external Gemini API. It uses `GEMINI_API_KEY` by default. A temporary key entered in Settings stays in tab memory and overrides the default for each request.
+
+1. The user asks about a product. The backend checks SQLite for matching model numbers and includes up to ten previous turns to interpret follow-up questions.
+2. Gemini decides what to look up. The local Agno agent runs the requested tools and sends their results back to Gemini. The browser shows progress during the search.
+3. Gemini returns a draft with file paths and line numbers. The backend checks the references, extracts the original passages from disk and attaches the source URLs from SQLite.
+
+If the answer depends on a missing model or region, the agent asks for it. If a search finds no supporting evidence, the agent tells the user what it could not find.
 
 ![The local agent searches ViewSonic documents and exchanges questions, tool results and answers with the external Gemini API.](docs/assets/architecture.png)
-
-FastAPI serves the React interface and streams progress while Agno calls Gemini. The backend looks up each citation in `documents.db` and reads the quoted lines from disk. It sends the final answer only after checking the references. Agno saves conversation history separately in `chat.db` and includes up to three recent turns. Both databases are local SQLite files.
-
-The backend reads `GEMINI_API_KEY` by default. For local testing, the browser can keep a temporary key in tab memory and send it in the authorization header of each question. The backend applies the override to that request only. The key stays out of the prompt and chat history.
 
 # 3. Design Decisions
 
 ## 3.1 Retrieval Method
 
-The table compares three designs for the same document collection. Vector RAG uses one search in this comparison. The tradeoffs are estimates.
+A customer might ask “How much power can the VG2456a deliver?” or simply say “My monitor shows No Signal.” The first question points to a specific product. The second may require a general troubleshooting article, a follow-up question or both.
+
+These are design estimates. I used a single retrieval step as the Vector RAG baseline. Other RAG designs can search repeatedly.
 
 | Criterion | Full Context | Vector RAG | Agent + Search Tool |
 | --- | --- | --- | --- |
-| Input to Gemini | All documents | Top matching chunks | Documents or sections selected on demand |
+| Input to Gemini | All documents | Top matching chunks | Selected documents or sections |
 | Latency | Grows with input size | One search and one model call | Depends on tool calls |
 | Input tokens | High | Usually low | Vary with reads and retries |
 | Update difficulty | Low | High | Low |
 | Implementation and maintenance | Low | High | Medium |
-| Search strategy | None | One vector search | Adapts to results |
+| Search strategy | No separate search | Vector similarity | Adjusts to earlier results |
 
-**Full Context** is the simplest option. Sending every manual with every question increases cost and latency and can exceed the context window. Even when everything fits, instructions for unrelated models can lead to incorrect answers.
+**Decision.** I chose **Agent + Search Tool** so the agent can read a known document directly or refine its search when information is missing. In the [trial with five questions](docs/experiments.md#five-questions), the agent distinguished the VG2456 (45 W) from the VG2456a (90 W), asked for an unspecified model and declined to infer warranty terms.
 
-**Vector RAG** reduces input size and can match symptoms even when users describe them differently from the manual. It adds work to split documents, maintain a vector index, tune retrieval and embed changed content.
+**Full Context** is the simplest to implement. Sending every manual adds cost and latency, risks exceeding the context window and introduces instructions for similar models that could lead to a wrong answer.
 
-**Decision.** Use **Agent + Search Tool**. A user might report “No Signal” without knowing the model. The agent can search general FAQs first and ask for the model only if the next step depends on it. A single lookup cannot adapt to what the first search reveals.
+**Vector RAG** can find a symptom even when the customer uses different words from the manual. For this small collection, I would first check how often keyword searches miss relevant documents before adding chunking, embedding updates, index maintenance and retrieval tuning.
 
-The agent can list files, search filenames and text by keyword, and read a document or a section. Ingestion preserves section headings so large manuals can be read selectively. Each read covers at most 120 lines. The backend limits tool results to 16,000 characters each and passes up to three recent turns to the agent.
+The trial evaluated only the chosen design. To compare all three, I would measure first answer accuracy and total cost per correctly resolved question, including retries and follow-ups. Extra model calls may be worthwhile if they save the user another round of questions.
 
-Extra calls can increase latency and cost. To test whether more accurate first answers reduce the need for users to ask again, compare the designs on the same questions. Track first response accuracy and cost per resolved question. Divide total model cost, including retries and failed attempts, by the number of questions correctly resolved with evidence.
+### Conversation history
+
+A user may name a monitor once, ask about several features and then ask “Can it charge my laptop?” I increased the history window from three to ten turns to keep the model number available longer without sending the entire conversation. SQLite still stores the conversation separately.
+
+Ten turns is a starting point. Reusing a cached prompt prefix could reduce input costs, but the only follow-up in the [initial trial](docs/experiments.md#five-questions) recorded no cached tokens. I would [compare three, ten and twenty turns](docs/experiments.md#conversation-history) to see whether the extra context improves follow-up accuracy enough to justify its cost.
+
+### Search Tool
+
+**Model lookup.** A search for `VP2768A` also finds `VP2768a-4K`. Since SQLite already stores model numbers, the backend supplies up to five exact matches as candidate paths. On the [same resolution question](docs/experiments.md#exact-model-lookup), this reduced model calls from six to two. The agent can still search if the suggested files lack evidence.
+
+| Keyword search option | What mattered in this application |
+| --- | --- |
+| Agno Workspace | Easy to reuse, but skipped a 586 KiB file in the test. |
+| GNU grep | Found the passage and ships with the Docker base image. |
+| ripgrep | Also found the passage and would require an extra package. |
+
+**Decision.** I kept Agno Workspace for listing and reading files and chose **GNU grep** for content search. Both command line tools handled the large file. The [search comparison](docs/experiments.md#search-tools) gave me no reason to add another dependency.
+
+The tool returns the first matching line from up to ten files. The agent can then read up to 120 lines around a match. This keeps large manuals searchable without sending an entire manual to Gemini.
 
 ## 3.2 Database
 
-This section compares four common storage options based on document volume, update frequency, search requirements and deployment complexity.
+The [demo collection](docs/experiments.md) occupies about 0.49 MB. The original planning estimate was 6 to 10 MB for roughly 280 documents. The main storage question is how to keep each passage linked to the right model and source as documents change.
 
-| Criterion | File System | SQLite | PostgreSQL | MongoDB |
-| --- | --- | --- | --- | --- |
-| Deployment complexity | Very low | Low | Medium | Medium |
-| Maintenance effort | Very low | Low | Medium | Medium |
-| Text search options | Agno Workspace, ripgrep | FTS5 | Full text search | Text index |
-| Metadata | Managed by the application | Tables | Tables | Document fields |
-| Concurrent reads | Yes | Yes | Yes | Yes |
-| Concurrent writes | Application coordination | One writer | Multiple writers | Multiple writers |
-| Separate service | No | No | Yes | Yes |
+| Option | Best fit | Consideration for this project |
+| --- | --- | --- |
+| File system | Reading and replacing Markdown files | Easy to inspect, but filenames alone cannot identify every applicable model or source URL. |
+| SQLite | Local catalogs and session storage | No database server to run. Writes to each database are serialized. |
+| PostgreSQL | Shared data and concurrent writers | Useful when several application instances share chat history. A single local instance gains little from the extra service. |
+| MongoDB | Queries over different product attributes | Refresh rate and projector brightness could need different fields. The current catalog uses the same fields even if the original files have different formats. |
 
-**File System** works well for small text collections. Folders make manuals easy to browse, and Agno Workspace searches them without an index. File paths alone make it difficult to track official sources and applicable models.
+**Decision.** Store text in the **file system** and metadata and chat history in **SQLite**. The current search returned the expected file in [four offline checks](docs/experiments.md#current-search-checks). I would measure search latency on the full manuals before building a separate text index.
 
-**SQLite** suits a local catalog with frequent reads and a single import process. It can filter documents by model and look up source URLs without a separate server. FTS5 remains an option if scanning files becomes too slow.
-
-**PostgreSQL** suits multiple services that share a catalog and update it concurrently. Only the importer writes to this catalog, so running a database server adds little value.
-
-**MongoDB** is useful when queries target different fields across product categories, such as monitor refresh rates and projector brightness. Adding PDFs or images alone would not change the choice. The current catalog needs only a few consistent fields.
-
-**Decision.** Use the **local file system and SQLite**. For an estimated 280 documents totaling 6 to 10 MB, start with the read-only list, search and read operations in [Agno Workspace](https://docs.agno.com/tools/toolkits/local/workspace). This removes the need for a separate search executable. SQLite records each file’s path, applicable models, source URL and metadata. Rebuilding the catalog leaves chat history intact.
-
-Workspace searches literal text and returns up to ten matching files in this application. The installed version skips files over 500 KiB during content search. The importer flags these files, which the agent can still discover by filename and read by line range. Test ripgrep if file size or search coverage becomes a problem.
+To [update the collection](docs/documents.md), replace or remove the relevant files and restart the application. Startup rebuilds `documents.db` with model numbers, paths, source URLs and file digests. Chat history stays in `chat.db`. If a file changes after indexing, the backend rejects citations from that file until the catalog is rebuilt.
 
 ### Future Considerations
 
@@ -75,8 +88,8 @@ Assuming 30 KB per document, the following sizes are benchmark scenarios. They d
 
 | Documents | Estimated text size | Options to test |
 | --- | --- | --- |
-| 1,000 | 30 MB | Local files, SQLite and Workspace |
-| 10,000 | 300 MB | Compare ripgrep with SQLite FTS5 |
+| 1,000 | 30 MB | Local files, SQLite and GNU grep |
+| 10,000 | 300 MB | Compare GNU grep with SQLite FTS5 |
 | 100,000 | 3 GB | Compare local copies with S3 and PostgreSQL full text search |
 | 1,000,000 | 30 GB | Compare PostgreSQL with OpenSearch, keeping documents in S3 |
 
@@ -84,38 +97,24 @@ Run the same representative queries at each size under comparable load. Measure 
 
 ## 3.3 Model
 
-The assignment requires Gemini. The table compares eight [Gemini models](https://ai.google.dev/gemini-api/docs/models) for document Q&A and tool use.
+When I start developing an agent application, I usually try the most capable model first to understand what the application can achieve. Here, the main tasks are relatively simple. The agent needs to find a document, extract a fact and cite the right lines. I wanted to see how far a faster, less expensive model could go.
 
-| Model | Focus | Input (USD/1M tokens) | Output (USD/1M tokens) | Output speed (tokens/s) |
-| --- | --- | ---: | ---: | ---: |
-| [Gemini Carbon](https://artificialanalysis.ai/models/gemini-4-carbon) | Complex reasoning | $4.00 | $20.00 | 70 |
-| [Gemini Neon](https://artificialanalysis.ai/models/gemini-4-neon) | Reasoning and speed | $3.00 | $15.00 | 103 |
-| [Gemini Helium](https://artificialanalysis.ai/models/gemini-helium) | Efficient tool use | $1.50 | $7.50 | 220 |
-| [Gemini Hydrogen](https://artificialanalysis.ai/models/gemini-4-hydrogen) | General agent tasks | $1.50 | $7.50 | 188 |
-| [Gemini 3.8 Flash](https://artificialanalysis.ai/models/gemini-3-8-flash) | Complex agent tasks | $0.75 | $3.75 | 94 |
-| [Gemini 3.6 Flash](https://artificialanalysis.ai/models/gemini-3-6-flash) | General tasks | $0.75 | $3.75 | 177 |
-| **[Gemini 3.5 Flash-Lite](https://artificialanalysis.ai/models/gemini-3-5-flash-lite)** | Low cost and high throughput | $0.30 | $2.50 | 321 |
-| [Gemini 3.1 Flash-Lite](https://artificialanalysis.ai/models/gemini-3-1-flash-lite) | Low cost for simple tasks | $0.25 | $1.50 | 337 |
+| Gemini candidate | Basis for the decision |
+| --- | --- |
+| Helium | My initial choice. Timeouts and a service error prevented a reliable answer during the first trial. |
+| 3.5 Flash-Lite | Answered the same question correctly with a supporting passage and completed the follow-up evaluation. |
+| 3.1 Flash-Lite | Lower listed price. I would test it next to see whether it preserves answer and citation quality. |
+| Carbon and Neon | Higher token prices. I would try them on difficult cases where a smaller model makes reasoning errors. |
 
-Figures as of December 31, 2026. [Google’s standard API prices](https://ai.google.dev/gemini-api/docs/pricing) include thinking tokens in output. On January 1, 2027, Gemini 3.8 Flash and 3.6 Flash rates rise to $1.50 for input and $7.50 for output per million tokens.
+**Decision.** Start with **Gemini 3.5 Flash-Lite** and minimal thinking. The [initial trial](docs/experiments.md#model-trial) justified switching the default for this demo. It was too small to establish a general ranking. `GEMINI_MODEL` keeps the choice configurable.
 
-Model links point to Artificial Analysis benchmarks. Thinking settings may vary. Output speed alone cannot predict how long a user waits for an answer.
-
-### Decision
-
-Benchmarking representative ViewSonic questions is the best way to find the right balance between performance and cost.
-
-When I start developing an agent application, I typically use the most capable model first to see what the system can achieve. This task mainly involves finding documents, extracting facts and citing sources. I started with Helium and selected **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`) with [minimal thinking](https://ai.google.dev/gemini-api/docs/thinking).
-
-On a VP2768A resolution lookup, two Helium requests reached the 30 second deadline and another returned HTTP 503. Flash-Lite returned the correct resolution and passage in 9.61 seconds on its first attempt. This small trial reflects availability during testing. It does not establish a general speed or accuracy ranking. Helium remains selectable through `GEMINI_MODEL`. Carbon and Neon cost more per token without a demonstrated benefit for these lookups.
-
-Compare the models on the same questions and documents. Measure answer accuracy, citation accuracy, end-to-end latency and cost per resolved question. Among models that meet the quality and latency targets, choose the one with the lowest cost per resolved question.
+The best way to balance cost and performance is to benchmark the actual use case. I would compare answer accuracy, citation accuracy and response time on the same questions, then choose the lowest cost per resolved question among the models that meet those targets. [Prices and output speeds](docs/experiments.md#model-reference) help narrow the candidates.
 
 ## 3.4 Framework
 
-Using the Gemini SDK directly is a viable option. Framework communities implement new techniques that developers can reuse. AI coding tools make custom implementations easier, so a framework can become a constraint if a change requires maintaining a local patch or waiting indefinitely for a pull request review.
+The first question is whether to use a framework at all. A community can implement new techniques that the team can reuse. AI coding tools also reduce the effort of writing a small custom implementation. That matters when a framework change would require patching its source or waiting for a pull request review.
 
-I consider features, community size and activity, fit for the use case, the time the team needs to learn each option and the effort required to customize and maintain it.
+I considered the features this agent needs, community activity, the team's learning curve and how easily the team could change the search behavior.
 
 | Option | Benefits | Tradeoffs |
 | --- | --- | --- |
@@ -127,73 +126,66 @@ I consider features, community size and activity, fit for the use case, the time
 | [Google ADK](https://google.github.io/adk-docs/) | Integrates Gemini tools, sessions and evaluation | The team would need to learn its runner and session model for a short search loop |
 | [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) | Supports workflows across multiple agents | This task requires no coordination between agents |
 | [AgentScope](https://github.com/agentscope-ai/agentscope) | Supports message exchange between agents | Local document search needs only one agent and its tools |
-| [Strands Agents](https://strandsagents.com/docs/user-guide/concepts/model-providers/gemini/) | Provides a simple agent loop with Python tools and Gemini support | Adopting it would require evaluating its context management against the existing Agno assessment |
+| [Strands Agents](https://strandsagents.com/docs/user-guide/concepts/model-providers/gemini/) | Provides a simple agent loop with Python tools and Gemini support | I would need to verify how it handles session history and tool output limits |
 
-### Decision
-
-I chose **Agno** because it covers the main requirements of this agent with little setup and has an active [community](https://github.com/agno-agi/agno/discussions). My prior evaluation of Agno reduces the learning time for this prototype. For a team deployment, I would also account for the time other developers need to learn, debug and maintain the agent.
+**Decision.** I chose **Agno** for its built-in SQLite sessions, tool limits and active [community](https://github.com/agno-agi/agno/discussions). My previous experience with Agno also reduced the learning time for this prototype. When Workspace skipped a large file, I could [replace just the search function](app/backend/agent/search.py) without changing the file reader, session handling or citation checks.
 
 # 4. Failure Cases
 
 ## 4.1 Failure Handling
 
-| Failure | System behavior | User experience |
-| --- | --- | --- |
-| Slow Gemini response | Cancel the agent turn after 30 seconds, including tool calls. | Show progress, then a timeout message. Keep the question for retry. |
-| Gemini unavailable | Stop on provider failure. Do not generate an answer locally. | Explain that the service is temporarily unavailable. |
-| Gemini rate limited | Stop on HTTP 429. Avoid automatic retries that consume more quota. | Ask the user to try again later. |
-| Database unavailable | Check the catalog and chat storage before calling Gemini. Reject inaccessible data. | Report a storage error and withhold the answer. |
-| Invalid input | Reject empty questions, more than 2,000 characters or malformed session IDs with HTTP 422. | Explain how to correct the input. |
+The user needs to know whether to clarify the question, retry later or look for another source. The API returns an HTTP error before streaming starts or a final error event once streaming has begun. The UI shows progress while it waits and displays a factual answer only after citation checks pass.
 
-The API returns HTTP errors before streaming begins. During a stream it sends a final error event. The UI displays progress separately and only renders a completed answer. The initial limits are 10 tool calls, 11 model calls and 30 seconds per agent turn. Review them against real completion and timeout rates.
+| Failure | System behavior | What the user sees |
+| --- | --- | --- |
+| Slow Gemini response | Stop the agent turn at the configured deadline, initially 30 seconds. | A timeout message and the question available to retry. |
+| Gemini unavailable | Stop the turn on provider failure. | A temporary service error. |
+| Gemini rate limited | Stop on HTTP 429 to avoid spending more quota on automatic retries. | A request to try again later. |
+| Database unavailable | Check the catalog and chat storage before calling Gemini. Verify the saved turn before returning the answer. | A storage error if either check fails. |
+| Invalid input | Reject blank questions, more than 2,000 characters or malformed session IDs with HTTP 422. | Guidance on valid input. |
+
+The defaults allow 10 tool calls and 11 model calls per turn. Each grep process has a five second timeout. These limits bound repeated searches and waiting time. I would tune them using completion rates, timeout rates and the latency of successful requests. The 30 second deadline is a starting point.
 
 ## 4.2 Pre-mortem
 
-During development, a failed lookup could look like missing evidence, and a corrupt chat database could still trigger a paid model call. Both now have regression tests.
+Based on the [provider trials](docs/experiments.md#rate-limits), I would monitor throttling and timeouts first. A user can retry a visible error. A plausible answer about the wrong model is harder to catch.
 
-| Production risk | Prevention | Regression check |
-| --- | --- | --- |
-| A failed search is reported as “no answer found.” | Preserve errors across tool calls. Only report missing evidence after a lookup succeeds without errors. Otherwise show a search error. | [Agent tests](app/tests/unittest/test_agent.py) skip the lookup or combine a failed read and a successful search in either order. |
-| A corrupt chat database hides history and wastes a model call. | Check the SQLite schema before reading sessions or calling Gemini. Stop the request on storage failure. | [API tests](app/tests/unittest/test_api.py) corrupt the database and verify HTTP 503 for history, a storage error for questions and zero model calls. |
-| A plausible answer cites the wrong model or an outdated document. | Ask for missing model details. Accept only lines read during the current turn, check the file digest and extract the original text locally. | [Document tests](app/tests/unittest/test_documents.py) change the source after indexing. [Benchmark cases](app/benchmarks/cases/displays.json) check model facts and expected sources. |
+| Risk | Prevention and evidence |
+| --- | --- |
+| Several users exhaust the shared quota | Track calls per question and HTTP 429 responses. At higher traffic, limit concurrent requests across workers as described in [Section 6](#6-scalability). |
+| A failed search looks like missing evidence | Allow a “not found” response only after a successful search or read without a tool error. [Agent tests](app/tests/unittest/test_agent.py) cover failed reads mixed with successful searches. |
+| A corrupt chat database causes a paid call without conversation history | Check storage before calling Gemini. [API tests](app/tests/unittest/test_api.py) verify that a corrupt database triggers zero model calls. |
+| A correct quote refers to a different model or file version | Ask for missing details and check the model against the [expected source](app/benchmarks/cases/displays.json) during evaluation. At runtime, accept only lines read this turn and reject a [changed file](app/tests/unittest/test_documents.py). |
 
-Source checks establish where the text came from. A reviewer still needs to check that it supports the answer.
+These checks establish which local text the agent read. They cannot establish that the passage supports every claim or that the publisher has not released a newer version.
 
 # 5. Latency
 
-I asked “What is the native resolution of the ViewSonic VP2768A?” in a new browser conversation on December 31, 2026. The local Docker application used Gemini 3.5 Flash-Lite with minimal thinking and 247 display records. The answer matched the [VP2768A record](https://www.energystar.gov/productfinder/product/certified-displays/details/4511323) at 2560 × 1440 pixels. The browser received the completed response in **2.58 seconds**.
+The browser received the VP2768A resolution and its source in **2.58 seconds** in one measured request. Gemini spent 1.40 seconds choosing a tool and 0.91 seconds generating the answer. Reading the file took 12 ms. The [stage timings](docs/experiments.md#request-latency) put about 89% of the wait in the two Gemini calls.
 
-| Stage | Measured time (ms) |
-| --- | ---: |
-| Request preparation | 5.0 |
-| SQLite checks and exact model lookup | 18.5 |
-| Gemini selects a tool | 1,400.4 |
-| Workspace keyword search | 0.0 |
-| Read the matching file | 11.7 |
-| Gemini generates the answer | 905.9 |
-| Verify and extract the citation | 4.1 |
-| Other backend work including Agno session handling | 219.4 |
-| Browser and HTTP overhead | 12.4 |
-| **Total** | **2,577.4** |
+An [earlier run](docs/experiments.md#exact-model-lookup) needed six model calls. Supplying the matching file path reduced that to two, but another two-call run took 7.52 seconds. I would measure repeated requests before setting a latency target.
 
-The browser timer ran from submitting the question to receiving the final response body. Backend timers use a monotonic clock. The two overhead rows are residuals. Generation is the final Gemini call, included in the 2,306.3 ms spent on the model. Tool durations can overlap for parallel requests. This turn used one tool.
-
-**What changed.** In an earlier run of the same question, the agent searched or listed files four times before reading the source. That took 17.45 seconds and six model calls. Providing an exact model path from SQLite let the agent go straight to the file and finish in two calls. A repeat browser test took 7.52 seconds with the same two calls. All three answers were correct. These observations show why call count alone cannot predict latency.
-
-**Next experiment.** Gemini accounted for about 89% of the measured time. Test sending a small, unambiguous matching document with the first request to save another round trip. Keep dynamic search for ambiguous questions and compare accuracy, latency and cost per resolved question before adopting it.
-
-In a separate [five question evaluation](app/benchmarks/README.md#local-results), the agent answered three factual questions with the expected citations, asked for a missing model and reported missing warranty information. All five checks passed on the certification records. Manual and troubleshooting questions still need a separate evaluation.
+The next experiment would send a short document with the first request when exactly one model and document match. This could save a model call at the cost of extra input tokens. I would keep dynamic search for ambiguous questions and compare latency, citation accuracy and cost per resolved question.
 
 # 6. Scalability
 
-**At 100 times the request rate, Gemini quota is the first likely bottleneck on the tested account.** During a five-question trial the first three answers required 17 model calls in total. The provider returned HTTP 429 on the next two questions and reported a 15 requests per minute limit. Both questions succeeded in a later window. At two calls per question, that quota allows about seven complete questions per minute. More application instances share the same quota.
+**What breaks first at 100 times the load?** The first likely limit is Gemini quota. The test account allowed 15 calls per minute. At [3.2 calls per turn](docs/experiments.md#rate-limits), that leaves room for about five turns per minute across all instances.
 
-| Pressure | First change | When to change further |
+Assuming enough Gemini quota, I would address shared conversation state first. SQLite serializes chat writes, and the current check for overlapping turns only works within one process. Two replicas could answer the same conversation out of order.
+
+## Proposed AWS deployment
+
+| Local component | AWS design | Reason |
 | --- | --- | --- |
-| More simultaneous questions | Request sufficient Gemini quota and cap in-flight calls across workers. Return a retry hint when capacity is full. | Add API replicas once measured queue time or CPU warrants it. |
-| More chat writes | Move session storage to shared PostgreSQL before running multiple replicas. | Watch write latency, connection counts and lock waits. |
-| More documents | Keep an immutable copy per worker while it fits. Benchmark indexed search against file scans. | Use shared object storage and a search index when copy time or search latency exceeds the target. |
+| One Docker container | Application Load Balancer and Amazon ECS on AWS Fargate | Reuse the application image and route requests across tasks as demand increases. |
+| SQLite chat history | Amazon RDS for PostgreSQL | Share history and coordinate one active turn per conversation across tasks. |
+| Mounted documents and SQLite catalog | Versioned snapshots in Amazon S3, local files and catalog per task | Keep the existing search tool and avoid downloading files on each question. |
+| Local Gemini key | AWS Secrets Manager | Supply the service key to tasks without packaging it in the image. |
 
-**AWS deployment.** Route HTTPS through an Application Load Balancer to ECS Fargate tasks serving the UI and API. Keep the Gemini key in Secrets Manager. Use RDS for PostgreSQL for shared chat history. Publish versioned document snapshots to S3 and load a consistent snapshot and catalog per task. For larger collections, query OpenSearch for document IDs and read the cited versions from S3. These are proposed production changes. The submitted application runs locally.
+![Proposed AWS deployment with a load balancer, ECS tasks, shared chat history, local document snapshots and the external Gemini API.](docs/assets/aws-architecture.svg)
 
-To validate the forecast, replay a representative question mix at the baseline rate and at 100 times that rate. Measure provider throttling, model calls per question, queue time, SQLite write contention and search latency. No 100× load test was run.
+Each task loads the same document release at startup and builds its local catalog before accepting traffic. If snapshot distribution or file scans become too slow, I would test Amazon OpenSearch Service for finding document IDs and read the corresponding versions from S3.
+
+**Validation plan.** Replay the same question mix at the measured baseline request rate and at 100 times that rate. Track queue time, model throttling, database lock waits, search latency and p95 response time. These are proposed changes. The application has only been tested locally.
+
+[Diagram icons from AWS](https://aws.amazon.com/architecture/icons/)
