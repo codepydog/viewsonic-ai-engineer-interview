@@ -45,6 +45,14 @@ See the [requirements checklist](docs/REQUIREMENTS_CHECKLIST.md) for the assignm
 
 ## License
 
-The original code and documentation use the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Section 2 excludes Anthropic and other parties defined there.
+Copyright (c) 2026 Happydog
 
-This independent interview project is not an official ViewSonic product. The demo uses [ENERGY STAR Certified Displays](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468) data. Third-party materials and trademarks remain subject to their respective terms.
+The original code and documentation are available under the [MIT + No Capture License (MITNC-1.1)](LICENSE).
+
+**SPDX identifier** `LicenseRef-MITNC-1.1`
+
+## Data and attribution
+
+The demo uses [ENERGY STAR Certified Displays](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468) data. Third-party materials and trademarks remain subject to their respective terms.
+
+This independent interview project is not an official ViewSonic product.
