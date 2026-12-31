@@ -4,7 +4,7 @@ This assistant answers questions about ViewSonic products, cites the original pa
 
 ## Demo
 
-![The VP2768A resolution question, Gemini’s answer, the expanded ENERGY STAR citation and recent chats](docs/assets/chat-demo.png)
+![A VP2768A resolution question and USB-C follow-up with both ENERGY STAR citations expanded](docs/assets/chat-demo.png)
 
 Select **Open source document** to verify the answer against the original [VP2768A specification](https://www.energystar.gov/productfinder/product/certified-displays/details/4511323).
 

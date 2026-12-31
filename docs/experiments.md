@@ -1,8 +1,24 @@
 # Experiments
 
-These results support the [architecture decisions](../ARCHITECTURE.md). The local collection contained 247 [ENERGY STAR records](documents.md) for ViewSonic displays, totaling 490,840 bytes of Markdown excluding the generated index. The live trials below used Agno Workspace for keyword search. After switching to GNU grep, I repeated the offline retrieval checks only.
+These results support the [architecture decisions](../ARCHITECTURE.md). The local collection contained 247 [ENERGY STAR records](documents.md) for ViewSonic displays, totaling 490,840 bytes of Markdown excluding the generated index. The original 22 timed requests used Agno Workspace for keyword search. The [clean checkout test](#clean-checkout-test) used GNU grep and a ten-turn history window. Its timings are separate from the original sample.
 
 See the [benchmark instructions](../app/benchmarks/README.md) for the current test cases and commands. The browser traces and tool comparison were separate development experiments.
+
+## Clean checkout test
+
+I cloned commit `3bcaba2` from GitHub, supplied the test key through `GEMINI_API_KEY` and ran Docker Compose with a new storage volume and a separate local port. The health endpoint reported 247 documents and Gemini 3.5 Flash-Lite. No manual import was needed.
+
+I submitted the [five display prompts](../app/benchmarks/cases/displays.json) in Chromium. The power question reused the resolution conversation. The remaining questions started new chats. Browser timings run from submission to receipt of the response body.
+
+| Case | Observed result | Citations | Gemini calls | Seconds |
+| --- | --- | ---: | ---: | ---: |
+| VP2768A resolution | 2560 × 1440 | 1 | 2 | 5.53 |
+| USB-C follow-up | 90 W | 1 | 6 | 13.71 |
+| Warranty | Reported missing evidence | 0 | 3 | 12.23 |
+| VG2456 vs VG2456a | 45 W vs 90 W | 2 | 4 | 13.08 |
+| Unspecified monitor | Asked for the model | 0 | 3 | 8.97 |
+
+All five responses matched the expected text patterns. All four citations matched the expected URLs and local source passages. Reopening the first chat after a reload restored both citations. The comparison was repeated after the browser test initially expected the second citation to be expanded by default. The table shows the completed check after opening that citation. These examples verify the demo flow and do not establish a general accuracy rate.
 
 ## Exact model lookup
 

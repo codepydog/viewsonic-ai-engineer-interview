@@ -16,4 +16,4 @@ Inspect the saved answers and passages before reporting accuracy. The checks mat
 
 ## Local results
 
-See [the five question evaluation](../../docs/experiments.md#five-questions) for the earlier live trial and [the current search checks](../../docs/experiments.md#current-search-checks) for GNU grep.
+See the [clean checkout test](../../docs/experiments.md#clean-checkout-test) for the current Docker application, [the five question evaluation](../../docs/experiments.md#five-questions) for the earlier live trial and [the current search checks](../../docs/experiments.md#current-search-checks) for GNU grep.

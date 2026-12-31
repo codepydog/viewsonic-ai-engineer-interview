@@ -51,7 +51,7 @@ These are design estimates. I used a single retrieval step as the Vector RAG bas
 
 **Vector RAG** can find a symptom even when the customer uses different words from the manual. For this small collection, I would first check how often keyword searches miss relevant documents before adding chunking, embedding updates, index maintenance and retrieval tuning.
 
-The trial evaluated only this retrieval strategy. After switching to GNU grep, I repeated the [offline search checks](docs/experiments.md#current-search-checks) only. To compare all three, I would measure first answer accuracy and total cost per correctly resolved question, including retries and follow-ups. Extra model calls may be worthwhile if they save the user another round of questions.
+The trial evaluated only this retrieval strategy. After switching to GNU grep, I ran [offline search checks](docs/experiments.md#current-search-checks) and a [live browser test](docs/experiments.md#clean-checkout-test). To compare all three, I would measure first answer accuracy and total cost per correctly resolved question, including retries and follow-ups. Extra model calls may be worthwhile if they save the user another round of questions.
 
 ### Conversation history
 

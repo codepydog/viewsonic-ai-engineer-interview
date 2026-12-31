@@ -19,8 +19,7 @@ Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERG
 - [x] Run everything except Gemini locally, without additional accounts or keys.
 - [x] Start the local application with Docker Compose and the prepared documents. Verify a follow-up and both citations after reloading the browser.
 - [x] Bundle 247 public ENERGY STAR records and their source index.
-- [ ] Confirm redistribution terms before making the repository public.
-- [ ] Verify a fresh checkout with a reviewer-supplied key. Run `docker compose up` and check the sample questions and citations.
+- [x] Verify a [fresh GitHub clone](experiments.md#clean-checkout-test) with Docker Compose and an externally supplied test key. Check all three README questions and restore both citations after reload.
 
 ## System design questions
 
@@ -40,5 +39,6 @@ Reviewed against [ARCHITECTURE.md](../ARCHITECTURE.md) and the local implementat
 
 ## Submission
 
+- [ ] Confirm redistribution terms before making the repository public.
 - [ ] Provide a public GitHub repository with working code, README.md and ARCHITECTURE.md.
 - [ ] Reply to the original email with the repository link within seven days.
