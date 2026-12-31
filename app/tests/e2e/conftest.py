@@ -11,7 +11,7 @@ from backend.config import APP_DIR
 from tests.fixtures.responses import simulate
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def browser():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()

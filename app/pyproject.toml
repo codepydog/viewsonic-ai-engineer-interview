@@ -40,6 +40,6 @@ files = ["backend"]
 
 [tool.pytest.ini_options]
 cache_dir = ".cache/pytest"
-testpaths = ["tests/unittest"]
+testpaths = ["tests/unittest/backend"]
 pythonpath = ["."]
 markers = ["live: requires explicit opt-in and a Gemini key"]

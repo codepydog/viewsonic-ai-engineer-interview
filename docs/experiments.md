@@ -87,7 +87,7 @@ The [offline evaluation](../app/benchmarks/cases/displays.json) made four eviden
 | VG2456 | 2349786 | 1 | 1 |
 | VG2456a | 2378336 | 1 | 1 |
 
-This checks whether the expected file reaches the agent. It does not measure relevance ranking or answer accuracy. The [search tests](../app/tests/unittest/test_search.py) also cover long documents, result limits and literal search terms.
+This checks whether the expected file reaches the agent. It does not measure relevance ranking or answer accuracy. The [search tests](../app/tests/unittest/backend/test_search.py) also cover long documents, result limits and literal search terms.
 
 ## Model trial
 

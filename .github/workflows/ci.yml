@@ -1,0 +1,40 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.14"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: |
+          uv sync --locked
+          npm ci --prefix frontend
+      - name: Check Python
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run mypy backend
+          uv run pytest
+      - name: Test and build frontend
+        run: |
+          node --test tests/unittest/frontend/*.test.mjs
+          npm --prefix frontend run build
+      - name: Run offline browser tests
+        run: |
+          uv run playwright install --with-deps chromium --only-shell
+          uv run pytest tests/e2e -m "not live"

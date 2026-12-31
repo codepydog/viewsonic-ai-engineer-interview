@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { sourceLink } from '../../frontend/src/sourceLink.ts'
+import { sourceLink } from '../../../frontend/src/sourceLink.ts'
 
 const url = 'https://example.org/display'
 

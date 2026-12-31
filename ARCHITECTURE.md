@@ -199,8 +199,8 @@ Beyond the five cases in the assignment, I considered risks common to agent syst
 | Infinite loop | Agno limits tool calls to 10. The backend caps model calls at 11 and agent execution at 30 seconds. | [Logs](#observability) show call order and duration without arguments. Add repeated-call detection only if redundant searches become a problem. |
 | Context overflow | The agent reads bounded ranges and receives at most ten prior turns. | Test [token-based compaction](#conversation-history) for long conversations while retaining read limits. |
 | Unexpected cost | Successful turns log token usage and call counts. | Include failed turns in cost estimates where usage is available and set spending alerts. |
-| Outdated documents | A [digest check](app/tests/unittest/test_documents.py) detects changes to local files. | Check official sources on a schedule and alert on failed updates. |
-| Tool failure | The backend [rejects a negative answer](app/tests/unittest/test_agent.py) if no lookup succeeded or a tool reported an error. | Monitor lookup errors separately from searches that returned no matches. |
+| Outdated documents | A [digest check](app/tests/unittest/backend/test_documents.py) detects changes to local files. | Check official sources on a schedule and alert on failed updates. |
+| Tool failure | The backend [rejects a negative answer](app/tests/unittest/backend/test_agent.py) if no lookup succeeded or a tool reported an error. | Monitor lookup errors separately from searches that returned no matches. |
 
 **Keeping documents current.** The [scheduled pipeline](#62-proposed-aws-deployment) would record the last successful check for each source, even when nothing changed. I would set shorter review intervals for warranty terms than for hardware specifications. If checks fail, alert the maintainer and withhold time-sensitive claims once the freshness limit expires.
 

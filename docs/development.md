@@ -30,12 +30,19 @@ uv run ruff format --check .
 uv run ruff check .
 uv run mypy backend
 uv run pytest
-node --test tests/unittest/sourceLink.test.mjs
+node --test tests/unittest/frontend/*.test.mjs
 npm --prefix frontend run typecheck
 npm --prefix frontend run build
 ```
 
-The default pytest command runs the offline Python suite in `tests/unittest/`. Node runs the citation link tests. Both use local fixtures.
+| Test directory | Coverage |
+| --- | --- |
+| `tests/unittest/backend/` | Python tests for the API, agent, documents, search and benchmark scoring |
+| `tests/unittest/frontend/` | Node tests for links to highlighted source text |
+| `tests/e2e/` | Browser tests across the UI and API |
+| `tests/fixtures/` | Shared sample documents, questions and model responses |
+
+`uv run pytest` runs backend unit tests by default. GitHub Actions runs both unit suites and offline browser tests on pushes and pull requests without a Gemini key.
 
 ### Browser tests
 
