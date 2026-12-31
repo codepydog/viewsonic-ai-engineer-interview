@@ -10,8 +10,8 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.agent.agent import AgentError
-from backend.app.routes import router
-from backend.config import ROOT, Settings
+from backend.api.routes import router
+from backend.config import APP_DIR, Settings
 from backend.database import build_catalog
 
 log = logging.getLogger("uvicorn.error")
@@ -52,7 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     app.include_router(router)
-    assets = ROOT / "frontend/dist"
+    assets = APP_DIR / "frontend/dist"
     if assets.is_dir():
         app.mount("/", StaticFiles(directory=assets, html=True))
     return app

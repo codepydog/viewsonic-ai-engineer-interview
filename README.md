@@ -25,8 +25,8 @@ Open [localhost:8000](http://localhost:8000). For a temporary key, open **Settin
 
 ## Architecture
 
-![The web interface sends questions to a local agent that uses Gemini, SQLite and a document search tool.](assets/architecture.png)
+![The web interface sends questions to a local agent that uses Gemini, SQLite and a document search tool.](docs/assets/architecture.png)
 
 Gemini guides the agent’s search through local files. SQLite stores the document catalog and chat history. Before showing an answer, the backend checks each citation and extracts the original text from the file.
 
-[Architecture and design decisions](ARCHITECTURE.md) · [Benchmarks](benchmarks/README.md) · [Documents](docs/documents.md) · [Development and testing](docs/development.md)
+[Architecture and design decisions](ARCHITECTURE.md) · [Benchmarks](app/benchmarks/README.md) · [Documents](docs/documents.md) · [Development and testing](docs/development.md)

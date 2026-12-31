@@ -19,7 +19,8 @@ node_modules/
 dist/
 *.tsbuildinfo
 *.log
-/benchmarks/results/
+/app/benchmarks/results/
 .idea/
 .vscode/
 .DS_Store
+/app/.cache/

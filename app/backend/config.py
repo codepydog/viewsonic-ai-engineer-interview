@@ -3,7 +3,8 @@ from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ROOT = Path(__file__).resolve().parents[1]
+APP_DIR = Path(__file__).resolve().parents[1]
+ROOT = APP_DIR.parent
 
 
 class Settings(BaseSettings):

@@ -29,7 +29,7 @@ def settings(tmp_path: Path) -> Settings:
 def client(settings):
     from fastapi.testclient import TestClient
 
-    from backend.app.main import create_app
+    from backend.api.main import create_app
 
     with TestClient(create_app(settings)) as test_client:
         yield test_client

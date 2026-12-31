@@ -15,7 +15,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 
 from backend.agent import agent
-from backend.app.schemas import Question
+from backend.api.schemas import Question
 from backend.config import Settings
 from backend.database import count_documents
 

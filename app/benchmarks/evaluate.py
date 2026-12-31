@@ -66,7 +66,7 @@ def cost_usd(metrics: dict[str, float], model: str) -> float | None:
 def live(cases: list[Row], settings: Settings, pause: float = 0) -> list[Row]:
     from fastapi.testclient import TestClient
 
-    from backend.app.main import create_app
+    from backend.api.main import create_app
 
     rows: list[Row] = []
     with TestClient(create_app(settings)) as client:

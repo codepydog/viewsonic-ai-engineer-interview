@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from google.genai.models import AsyncModels
 
 from backend.agent import agent
-from backend.app.main import create_app
+from backend.api.main import create_app
 from tests.fixtures.questions import FOLLOW_UP, INVALID, SETUP
 from tests.fixtures.responses import reply, simulate, tool
 

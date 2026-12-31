@@ -12,7 +12,7 @@ To help users find and verify answers in one place, the system pairs a web inter
 
 **Question flow.** The backend sends the question to Gemini with up to five candidate paths when a product identifier matches the SQLite catalog exactly. Gemini chooses which files to read or what to search for. The backend runs the tools locally and returns results to Gemini. The web interface displays the answer with original excerpts and source links. If the search finds no supporting evidence, the agent says so.
 
-![The local agent searches ViewSonic documents and exchanges questions, tool results and answers with the external Gemini API.](assets/architecture.png)
+![The local agent searches ViewSonic documents and exchanges questions, tool results and answers with the external Gemini API.](docs/assets/architecture.png)
 
 FastAPI serves the React interface and streams progress while Agno calls Gemini. The backend looks up each citation in `documents.db` and reads the quoted lines from disk. It sends the final answer only after checking the references. Agno saves conversation history separately in `chat.db` and includes up to three recent turns. Both databases are local SQLite files.
 
@@ -153,9 +153,9 @@ During development, a failed lookup could look like missing evidence, and a corr
 
 | Production risk | Prevention | Regression check |
 | --- | --- | --- |
-| A failed search is reported as “no answer found.” | Preserve errors across tool calls. Only report missing evidence after a lookup succeeds without errors. Otherwise show a search error. | [Agent tests](tests/unittest/test_agent.py) skip the lookup or combine a failed read and a successful search in either order. |
-| A corrupt chat database hides history and wastes a model call. | Check the SQLite schema before reading sessions or calling Gemini. Stop the request on storage failure. | [API tests](tests/unittest/test_api.py) corrupt the database and verify HTTP 503 for history, a storage error for questions and zero model calls. |
-| A plausible answer cites the wrong model or an outdated document. | Ask for missing model details. Accept only lines read during the current turn, check the file digest and extract the original text locally. | [Document tests](tests/unittest/test_documents.py) change the source after indexing. [Benchmark cases](benchmarks/cases/displays.json) check model facts and expected sources. |
+| A failed search is reported as “no answer found.” | Preserve errors across tool calls. Only report missing evidence after a lookup succeeds without errors. Otherwise show a search error. | [Agent tests](app/tests/unittest/test_agent.py) skip the lookup or combine a failed read and a successful search in either order. |
+| A corrupt chat database hides history and wastes a model call. | Check the SQLite schema before reading sessions or calling Gemini. Stop the request on storage failure. | [API tests](app/tests/unittest/test_api.py) corrupt the database and verify HTTP 503 for history, a storage error for questions and zero model calls. |
+| A plausible answer cites the wrong model or an outdated document. | Ask for missing model details. Accept only lines read during the current turn, check the file digest and extract the original text locally. | [Document tests](app/tests/unittest/test_documents.py) change the source after indexing. [Benchmark cases](app/benchmarks/cases/displays.json) check model facts and expected sources. |
 
 Source checks establish where the text came from. A reviewer still needs to check that it supports the answer.
 
@@ -182,7 +182,7 @@ The browser timer ran from submitting the question to receiving the final respon
 
 **Next experiment.** Gemini accounted for about 89% of the measured time. Test sending a small, unambiguous matching document with the first request to save another round trip. Keep dynamic search for ambiguous questions and compare accuracy, latency and cost per resolved question before adopting it.
 
-In a separate [five question evaluation](benchmarks/README.md#local-results), the agent answered three factual questions with the expected citations, asked for a missing model and reported missing warranty information. All five checks passed on the certification records. Manual and troubleshooting questions still need a separate evaluation.
+In a separate [five question evaluation](app/benchmarks/README.md#local-results), the agent answered three factual questions with the expected citations, asked for a missing model and reported missing warranty information. All five checks passed on the certification records. Manual and troubleshooting questions still need a separate evaluation.
 
 # 6. Scalability
 

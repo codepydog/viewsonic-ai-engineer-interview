@@ -9,6 +9,7 @@ from urllib.parse import quote, urljoin
 
 import yaml
 
+from backend.config import ROOT
 from backend.database import build_catalog, document_paths, read_metadata
 
 
@@ -135,8 +136,8 @@ def ingest(root: Path, db: Path, source: Path | None = None, *, check: bool = Fa
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--documents", type=Path, default=Path("documents"))
-    parser.add_argument("--db", type=Path, default=Path("data/documents.db"))
+    parser.add_argument("--documents", type=Path, default=ROOT / "documents")
+    parser.add_argument("--db", type=Path, default=ROOT / "data/documents.db")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--import-from", type=Path, help="Merge a local Markdown or HTML archive")
     modes.add_argument("--check", action="store_true", help="Validate documents and index only")

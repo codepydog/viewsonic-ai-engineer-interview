@@ -6,8 +6,8 @@ import pytest
 import uvicorn
 from playwright.sync_api import sync_playwright
 
-from backend.app.main import create_app
-from backend.config import ROOT
+from backend.api.main import create_app
+from backend.config import APP_DIR
 from tests.fixtures.responses import simulate
 
 
@@ -26,7 +26,7 @@ def gemini(monkeypatch):
 
 @pytest.fixture
 def server_url(settings, gemini):
-    if not (ROOT / "frontend/dist/index.html").exists():
+    if not (APP_DIR / "frontend/dist/index.html").exists():
         pytest.fail("Build the UI first with npm --prefix frontend run build")
     config = uvicorn.Config(create_app(settings), log_level="warning", access_log=False)
     server = uvicorn.Server(config)
