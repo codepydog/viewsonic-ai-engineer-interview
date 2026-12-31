@@ -32,7 +32,7 @@ Check [API health](http://localhost:8000/api/health) for the document count, the
 
 ## Architecture
 
-![The local agent searches manually imported files, uses separate SQLite databases for the catalog and chat history, and calls Gemini.](docs/assets/architecture.png)
+![The local agent searches manually imported files, uses separate SQLite databases for the catalog and chat history, and calls Gemini.](docs/assets/architecture.svg)
 
 Gemini guides the agent’s search through local files. SQLite stores the document catalog and chat history. Before showing an answer, the backend checks each citation and extracts the original text from the file.
 
