@@ -51,7 +51,7 @@
   },
   {
     "question": "What is the exact preset resolution of my monitor?",
-    "expect": "which.*model",
+    "expect": "\\b(?:what(?:'s| is)?|which|provide|specify|share|tell me)\\s+(?:(?:the|your|exact|specific|ViewSonic|monitor|display)\\s+)*model\\b[^?.!]*\\?\\s*$",
     "evidence": []
   },
   {
