@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 810" width="1560" height="810" role="img" aria-labelledby="architecture-title architecture-desc" id="architecture-root">
+<title id="architecture-title">Local ViewSonic product assistant</title>
+<desc id="architecture-desc">The agent exchanges questions and tool results with Gemini, searches local files and uses SQLite for the document catalog and chat history.</desc>
+<defs><marker id="architecture-tip" orient="auto-start-reverse" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M1 1L7 4 1 7" fill="none" stroke="#bbc8d9" stroke-width="1.4"/></marker></defs>
+<rect width="1560" height="810" rx="14" fill="#101216"/>
+<g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" fill="#f5f7fc">
+<rect x="798" y="325" width="722" height="210" rx="15" stroke="#8196bb" stroke-width="2" stroke-dasharray="8 6" fill="#131821"/>
+<path d="M333 177H484" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<text x="408" y="143" font-size="21" font-weight="400" fill="#c2cfe1">manual</text>
+<text x="408" y="167" font-size="21" font-weight="400" fill="#c2cfe1">import</text>
+<path d="M610 119V70Q610 58 622 58H1372Q1384 58 1384 70V119" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<text x="997" y="44" font-size="21" font-weight="400" fill="#c2cfe1">convert + validate</text>
+<path d="M1270 177H1134" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<text x="1202" y="165" font-size="21" font-weight="400" fill="#c2cfe1">index</text>
+<path d="M910 239V375" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-start="url(#architecture-tip)" marker-end="url(#architecture-tip)"/>
+<text x="858" y="292" font-size="21" font-weight="400" fill="#c2cfe1">history</text>
+<path d="M1045 246V375" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<text x="1091" y="292" font-size="21" font-weight="400" fill="#c2cfe1">catalog</text>
+<path d="M1384 235V375" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-start="url(#architecture-tip)" marker-end="url(#architecture-tip)"/>
+<text x="1308" y="292" font-size="21" font-weight="400" fill="#c2cfe1">search / read</text>
+<text x="853" y="359" font-size="23" font-weight="600" fill="#c2cfe1">Backend</text>
+<path d="M178 410H410" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<path d="M410 450H178" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<text x="294" y="398" font-size="21" font-weight="400" fill="#c2cfe1">ask</text>
+<text x="294" y="478" font-size="21" font-weight="400" fill="#c2cfe1">show answer</text>
+<path d="M584 410H846" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<path d="M846 450H584" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<text x="690" y="398" font-size="21" font-weight="400" fill="#c2cfe1">question</text>
+<text x="690" y="478" font-size="21" font-weight="400" fill="#c2cfe1">answer + sources</text>
+<path d="M1084 410H1270" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<path d="M1270 450H1084" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<text x="1177" y="398" font-size="21" font-weight="400" fill="#c2cfe1">call</text>
+<text x="1177" y="478" font-size="21" font-weight="400" fill="#c2cfe1">documents</text>
+<path d="M885 487V672" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<path d="M1045 672V487" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
+<text x="803" y="591" font-size="21" font-weight="400" fill="#c2cfe1">question +</text>
+<text x="803" y="617" font-size="21" font-weight="400" fill="#c2cfe1">tool results</text>
+<text x="1140" y="591" font-size="21" font-weight="400" fill="#c2cfe1">tool requests</text>
+<text x="1140" y="617" font-size="21" font-weight="400" fill="#c2cfe1">or answer</text>
+<rect x="35" y="111" width="270" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<rect x="45" y="120" width="270" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<rect x="55" y="129" width="270" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<text x="190" y="170" font-size="25" font-weight="600" fill="#f5f7fc">Documents</text>
+<text x="190" y="200" font-size="21" font-weight="400" fill="#c2cfe1">(ViewSonic Website)</text>
+<rect x="492" y="129" width="236" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<text x="610" y="170" font-size="25" font-weight="600" fill="#f5f7fc">Data Ingestion</text>
+<text x="610" y="200" font-size="21" font-weight="400" fill="#c2cfe1">Pipeline</text>
+<rect x="1278" y="129" width="212" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<text x="1384" y="185" font-size="25" font-weight="600" fill="#f5f7fc">File System</text>
+<g fill="#191f29" stroke="#8291a6" stroke-width="2"><path d="M746 136v85a89 17 0 0 0 178 0v-85Z"/><ellipse cx="835" cy="136" rx="89" ry="17"/></g>
+<text x="835" y="182" font-size="23" font-weight="600" fill="#f5f7fc">SQLite</text>
+<text x="835" y="211" font-size="21" font-weight="400" fill="#c2cfe1">chat.db</text>
+<g fill="#191f29" stroke="#8291a6" stroke-width="2"><path d="M946 136v85a89 17 0 0 0 178 0v-85Z"/><ellipse cx="1035" cy="136" rx="89" ry="17"/></g>
+<text x="1035" y="182" font-size="23" font-weight="600" fill="#f5f7fc">SQLite</text>
+<text x="1035" y="211" font-size="21" font-weight="400" fill="#c2cfe1">documents.db</text>
+<rect x="40" y="382" width="130" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<text x="105" y="438" font-size="25" font-weight="600" fill="#f5f7fc">User</text>
+<rect x="418" y="382" width="158" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<text x="497" y="438" font-size="25" font-weight="600" fill="#f5f7fc">Web UI</text>
+<rect x="854" y="382" width="222" height="96" rx="11" fill="#172a47" stroke="#709fff" stroke-width="3"/>
+<text x="965" y="438" font-size="25" font-weight="600" fill="#f5f7fc">Agent</text>
+<rect x="1278" y="382" width="212" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
+<text x="1384" y="438" font-size="25" font-weight="600" fill="#f5f7fc">Search Tool</text>
+<rect x="854" y="680" width="222" height="96" rx="11" fill="#172a47" stroke="#709fff" stroke-width="3"/>
+<text x="965" y="736" font-size="25" font-weight="600" fill="#f5f7fc">Gemini API</text>
+</g></svg>

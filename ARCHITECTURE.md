@@ -26,7 +26,7 @@ If the answer depends on a missing model or region, the agent asks for it. If a 
 
 *Local architecture. The diagram shows the intended ViewSonic source. The demo imports ENERGY STAR records through the same local pipeline.*
 
-![The manual ingestion pipeline prepares local files and documents.db. The agent uses chat.db for conversation history and calls Gemini for answers.](docs/assets/architecture.png)
+![The manual ingestion pipeline prepares local files and documents.db. The agent uses chat.db for conversation history and calls Gemini for answers.](docs/assets/architecture.svg)
 
 # 3. Design Decisions
 
