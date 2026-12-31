@@ -25,17 +25,20 @@ dev = [
 ]
 
 [tool.ruff]
+cache-dir = "local/cache/ruff"
 line-length = 100
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 
 [tool.mypy]
+cache_dir = "local/cache/mypy"
 plugins = ["pydantic.mypy"]
 strict = true
 files = ["backend"]
 
 [tool.pytest.ini_options]
+cache_dir = "local/cache/pytest"
 testpaths = ["tests"]
 pythonpath = ["."]
 markers = ["live: requires explicit opt-in and a Gemini key"]

@@ -1,11 +1,11 @@
 # Evaluation
 
-Run from the project root with the local certification records in `documents/`. Each entry in [questions.json](questions.json) pairs a prompt with a regular expression for the expected answer and a list of evidence checks. Each evidence check links to an official source and supplies a search term and a pattern for the expected original passage. A follow-up reuses the previous session. The final two cases should request clarification and report missing evidence respectively. The separate [manual and support questions](manuals.json) require the corresponding official documents.
+Run from the project root with the local certification records in `documents/`. Each entry in [the display questions](cases/displays.json) pairs a prompt with a regular expression for the expected answer and a list of evidence checks. Each evidence check links to an official source and supplies a search term and a pattern for the expected original passage. A follow-up reuses the previous session. The final two cases should request clarification and report missing evidence respectively. The separate [manual and support questions](cases/manuals.json) require the corresponding official documents.
 
 ```sh
 uv run python -m benchmarks.evaluate
-uv run python -m benchmarks.evaluate --live --limit 1 --output benchmarks/results/one.json
-uv run python -m benchmarks.evaluate --live --pause 30 --output benchmarks/results/full.json
+uv run python -m benchmarks.evaluate --live --limit 1 --output local/benchmarks/one.json
+uv run python -m benchmarks.evaluate --live --pause 30 --output local/benchmarks/full.json
 ```
 
 The offline command times one Agno Workspace content search per evidence check and records the expected document's rank in the first ten hits. It skips questions without a search target. A null path means the collection lacks the source. A null rank with a known path indicates a search miss. Repeat terms correspond to different prompts. No Gemini calls are made.

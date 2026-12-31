@@ -155,7 +155,7 @@ During development, a failed lookup could look like missing evidence, and a corr
 | --- | --- | --- |
 | A failed search is reported as “no answer found.” | Preserve errors across tool calls. Only report missing evidence after a lookup succeeds without errors. Otherwise show a search error. | [Agent tests](tests/test_agent.py) skip the lookup or combine a failed read and a successful search in either order. |
 | A corrupt chat database hides history and wastes a model call. | Check the SQLite schema before reading sessions or calling Gemini. Stop the request on storage failure. | [API tests](tests/test_api.py) corrupt the database and verify HTTP 503 for history, a storage error for questions and zero model calls. |
-| A plausible answer cites the wrong model or an outdated document. | Ask for missing model details. Accept only lines read during the current turn, check the file digest and extract the original text locally. | [Document tests](tests/test_documents.py) change the source after indexing. [Benchmark cases](benchmarks/questions.json) check model facts and expected sources. |
+| A plausible answer cites the wrong model or an outdated document. | Ask for missing model details. Accept only lines read during the current turn, check the file digest and extract the original text locally. | [Document tests](tests/test_documents.py) change the source after indexing. [Benchmark cases](benchmarks/cases/displays.json) check model facts and expected sources. |
 
 Source checks establish where the text came from. A reviewer still needs to check that it supports the answer.
 

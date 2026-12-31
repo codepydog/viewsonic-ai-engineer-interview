@@ -4,13 +4,13 @@ import os
 import pytest
 
 from backend.config import Settings
-from benchmarks.evaluate import HERE, live, matches
+from benchmarks.evaluate import DEFAULT_QUESTIONS, live, matches
 from tests.fixtures.responses import reply, simulate, tool
 
 
 class TestBenchmark:
     def test_check_rejects_swapped_model_specs(self):
-        case = json.loads((HERE / "questions.json").read_text(encoding="utf-8"))[2]
+        case = json.loads(DEFAULT_QUESTIONS.read_text(encoding="utf-8"))[2]
         assert matches(case["expect"], "VG2456: 45 watts. VG2456a: 90 watts.")
         assert not matches(case["expect"], "VG2456: 90 watts. VG2456a: 45 watts.")
 
@@ -19,7 +19,7 @@ class TestBenchmark:
     def test_live_first_question(self, tmp_path):
         settings = Settings(catalog_db=tmp_path / "catalog.db", chat_db=tmp_path / "chat.db")
         assert settings.api_key, "Set GEMINI_API_KEY for the live test"
-        cases = json.loads((HERE / "questions.json").read_text(encoding="utf-8"))
+        cases = json.loads(DEFAULT_QUESTIONS.read_text(encoding="utf-8"))
         [turn] = live(cases[:1], settings)
         assert turn.get("expected_text") and turn.get("expected_evidence"), turn
 

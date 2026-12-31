@@ -14,7 +14,7 @@ from backend.config import Settings
 from backend.database import document_paths, read_metadata
 
 Row = dict[str, Any]
-HERE = Path(__file__).resolve().parent
+DEFAULT_QUESTIONS = Path(__file__).resolve().parent / "cases" / "displays.json"
 
 
 def matches(pattern: str, text: str) -> bool:
@@ -109,7 +109,7 @@ def live(cases: list[Row], settings: Settings, pause: float = 0) -> list[Row]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--questions", type=Path, default=HERE / "questions.json")
+    parser.add_argument("--questions", type=Path, default=DEFAULT_QUESTIONS)
     parser.add_argument("--documents", type=Path, default=Settings().documents)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--limit", type=int)
