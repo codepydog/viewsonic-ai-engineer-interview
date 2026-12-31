@@ -41,3 +41,16 @@
 }
 
 .composer textarea::placeholder { color: #767b84; }
+
+.answer > * + * { margin-top: 0.85rem; }
+.answer :is(h1, h2, h3, h4, h5, h6) { font-weight: 600; line-height: 1.4; }
+.answer :is(h1, h2) { font-size: 1.15rem; }
+.answer ul { list-style: disc; }
+.answer ol { list-style: decimal; }
+.answer :is(ol, ul) { padding-left: 1.5rem; }
+.answer code { font-size: 0.9em; }
+.answer pre { white-space: pre-wrap; }
+.answer table { width: 100%; font-size: 0.9rem; line-height: 1.45; }
+.answer :is(th, td) { min-width: 7rem; padding: 0.65rem 0.85rem; text-align: left; }
+.answer th { background: var(--color-surface); font-weight: 600; }
+.answer tr + tr, .answer tbody { border-top: 1px solid var(--color-line); }

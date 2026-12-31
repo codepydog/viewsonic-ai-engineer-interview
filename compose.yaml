@@ -2,6 +2,10 @@ services:
   assistant:
     build: ./app
     environment:
+      QA_CONTEXT_BUDGET: ${QA_CONTEXT_BUDGET:-800000}
+      QA_TOOL_LIMIT: ${QA_TOOL_LIMIT:-10}
+      QA_TIMEOUT: ${QA_TIMEOUT:-30}
+      QA_TRACE_DIR: /srv/data/traces
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
     ports:

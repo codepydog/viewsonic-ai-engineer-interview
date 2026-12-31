@@ -2,7 +2,7 @@ import { ArrowUpRight, Cable, Monitor, ShieldCheck } from 'lucide-react'
 
 const examples = [
   { icon: Monitor, question: 'What is the native resolution of the VP2768A?' },
-  { icon: Cable, question: 'How much USB-C power does the VG2456a deliver?' },
+  { icon: Cable, question: 'Which 27-inch monitors can charge my laptop over USB-C?' },
   { icon: ShieldCheck, question: 'What is the warranty period for my VP2768A?' },
 ]
 

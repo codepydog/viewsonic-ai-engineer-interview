@@ -47,7 +47,7 @@ export default function Composer({ input, value, disabled, error, onChange, onSu
         />
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-muted">
-            {value.length > 1800 ? `${value.length} / 2000` : 'Include your model number if you know it.'}
+            {value.length > 1800 ? `${value.length} / 2000` : 'Describe your needs or include a model number.'}
           </span>
           <button
             className="rounded-full bg-accent p-2 text-white enabled:hover:bg-blue-700 disabled:bg-blue-300"

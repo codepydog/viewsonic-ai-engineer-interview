@@ -19,3 +19,5 @@ class Settings(BaseSettings):
     chat_db: Path = ROOT / "data/chat.db"
     timeout: float = Field(30, gt=0)
     tool_limit: int = Field(10, gt=0)
+    context_budget: int = Field(800_000, ge=1)
+    trace_dir: Path = ROOT / "local/traces"

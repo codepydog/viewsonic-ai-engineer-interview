@@ -31,3 +31,69 @@ class TestBenchmark:
         assert row["expected_text"]
         assert not row["expected_evidence"]
         assert row["metrics"]["tool_calls"] == 1
+
+    def test_recommendation_checks_citations_without_assuming_a_correct_answer(
+        self, settings, monkeypatch
+    ):
+        simulate(
+            monkeypatch,
+            tool("read_file", path="manuals/EX100.md"),
+            reply(
+                "answer",
+                "The EX100 supplies 65 W.",
+                [{"path": "manuals/EX100.md", "start_line": 15, "end_line": 15}],
+            ),
+        )
+        case = {"question": "Which monitor can charge my laptop?", "review": "Check power."}
+        [row] = live([case], settings)
+        assert row["passages_match"]
+        assert row["review"] == case["review"]
+        assert "expected_text" not in row
+
+    def test_manual_follow_up_marks_missing_context_until_next_chat(self, settings, monkeypatch):
+        from google.genai.errors import ServerError
+
+        simulate(
+            monkeypatch,
+            reply("clarify_question"),
+            ServerError(503, {"error": {"message": "unavailable"}}),
+            reply("clarify_model"),
+            reply("clarify_question"),
+        )
+        cases = [
+            {"question": question, "review": "Check constraints", "follow_up": follow_up}
+            for question, follow_up in [
+                ("I want a gaming monitor", False),
+                ("27 inches", True),
+                ("And 65 W charging", True),
+                ("I need a menu display", False),
+            ]
+        ]
+        first, failed, continued, fresh = live(cases, settings)
+        assert "answer" in first and "error" in failed
+        assert "history_warning" in continued and "answer" in continued
+        assert "history_warning" not in fresh and "answer" in fresh
+
+    def test_retry_waits_and_keeps_failure_trace(self, settings, monkeypatch):
+        from google.genai.errors import ClientError
+
+        waits = []
+        monkeypatch.setattr("benchmarks.evaluate.sleep", waits.append)
+        simulate(
+            monkeypatch,
+            ClientError(429, {"error": {"message": "Please retry in 71.2s."}}),
+            reply("clarify_model"),
+        )
+        [turn] = live(
+            [{"question": "Which cable do I need?", "review": "Ask a question."}],
+            settings,
+            retry_rate_limit=True,
+        )
+        [previous] = turn["prior_attempts"]
+        assert waits == [72.2]
+        assert previous["error"] == "rate_limited" and "answer" in turn
+        for row in (previous, turn):
+            trace = json.loads(
+                (settings.trace_dir / (row["request_id"] + ".json")).read_text(encoding="utf-8")
+            )
+            assert trace["case_id"] == "discovery-01"

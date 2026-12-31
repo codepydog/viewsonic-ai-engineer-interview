@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { sourceLink } from '../../../frontend/src/sourceLink.ts'
+import { cardLink, sourceLink } from '../../../frontend/src/sourceLink.ts'
 
 const url = 'https://example.org/display'
+
+test('a product card links only to matching HTTPS citations and combines their highlights', () => {
+  const card = { path: 'display.md', url }
+  const sources = [
+    { ...card, passage: 'Resolution' },
+    { ...card, path: 'other.md', passage: 'Different model' },
+    { ...card, passage: 'Power' },
+  ]
+  assert.equal(cardLink(card, sources), url + '#:~:text=Resolution&text=Power')
+  assert.equal(cardLink({ ...card, url: url + '/other' }, sources), undefined)
+  const unsafe = { ...card, url: 'javascript:alert(1)' }
+  assert.equal(cardLink(unsafe, [{ ...unsafe, passage: 'Power' }]), undefined)
+})
 
 test('targets each table row and escapes fragment separators', () => {
   const passage = '| USB-C | 90 W |\n| Contrast | 1,000 & above |'

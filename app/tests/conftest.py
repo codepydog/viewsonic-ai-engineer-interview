@@ -17,6 +17,7 @@ def settings(tmp_path: Path) -> Settings:
     (docs / "manuals/EX100.md").write_text(GUIDE, encoding="utf-8")
     cfg = Settings(
         documents=docs,
+        trace_dir=tmp_path / "traces",
         chat_db=tmp_path / "chat.db",
         catalog_db=tmp_path / "documents.db",
         api_key="test-key",

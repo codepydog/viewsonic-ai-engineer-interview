@@ -1,9 +1,11 @@
 import asyncio
 import json
+import re
 import sqlite3
 from collections import defaultdict
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
+from functools import wraps
 from pathlib import Path
 from time import perf_counter
 from typing import Any, Literal
@@ -13,17 +15,18 @@ from agno.db.base import SessionType
 from agno.db.sqlite import SqliteDb
 from agno.exceptions import ModelProviderError, OutputCheckError
 from agno.models.google import Gemini
+from agno.models.message import Message
 from agno.models.response import ModelResponse
 from agno.run.agent import RunOutput
 from agno.run.base import RunStatus
 from agno.session.agent import AgentSession
-from agno.tools.workspace import Workspace
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import URL, create_engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.pool import NullPool
 
 from backend.agent.search import DocumentSearch
+from backend.agent.trace import CallTrace
 from backend.config import Settings
 from backend.database import get_source, model_paths
 
@@ -60,7 +63,66 @@ class Source(BaseModel):
     path: str
 
 
+class Card(BaseModel):
+    title: str
+    url: str
+    path: str
+    specs: dict[str, str]
+
+
+def product_cards(paths: list[str], sources: list[Source]) -> list[Card]:
+    cards = []
+    for path in dict.fromkeys(paths):
+        cited = [source for source in sources if source.path == path]
+        if not cited:
+            raise ValueError("Recommendation without verified source")
+        fields = {}
+        for source in cited:
+            for line in source.passage.splitlines():
+                cells = [cell.strip() for cell in line.strip("|").split("|")]
+                if (
+                    line.startswith("|")
+                    and len(cells) == 2
+                    and cells[0]
+                    not in {
+                        "---",
+                        "Specification",
+                        "ENERGY STAR Unique ID",
+                        "ENERGY STAR Partner",
+                        "Brand Name",
+                        "Model Name",
+                        "Model Number",
+                        "UPC",
+                        "CB Model Identifier",
+                    }
+                ):
+                    fields[cells[0]] = cells[1]
+        # Only values from the verified spans may appear on the card.
+        preferred = [
+            "Screen Size (inches)",
+            "Native Resolution (pixels)",
+            "USB-C with Power Delivery Supported",
+            "Maximum Power Delivery (W)",
+            "Maximum Luminance (candelas per square meter)",
+            "Model Features",
+            "Panel Type",
+        ]
+        keys = list(dict.fromkeys([key for key in preferred if key in fields] + list(fields)))
+        if not fields:
+            continue
+        cards.append(
+            Card(
+                title=cited[0].title,
+                path=path,
+                url=cited[0].url,
+                specs={k: fields[k] for k in keys[:5]},
+            )
+        )
+    return cards
+
+
 class Answer(BaseModel):
+    cards: list[Card] = Field(default_factory=list)
     content: str
     sources: list[Source]
     metrics: dict[str, float]
@@ -76,44 +138,12 @@ class Draft(BaseModel):
     kind: Literal["answer", "not_found", "clarify_model", "clarify_region", "clarify_question"]
     content: str
     citations: list[Citation]
+    recommended_paths: list[str] = Field(default_factory=list)
+    language: str = "en"
 
 
 def _elapsed(start: float) -> float:
     return (perf_counter() - start) * 1000
-
-
-class CallTrace:
-    """Keep per-call timings even if the turn ends before Agno returns an answer."""
-
-    def __init__(self) -> None:
-        self.calls: list[dict[str, Any]] = []
-
-    @contextmanager
-    def measure(self, name: str) -> Iterator[dict[str, Any]]:
-        call: dict[str, Any] = {"name": name, "start": perf_counter(), "state": "running"}
-        self.calls.append(call)
-        try:
-            yield call
-            if call["state"] == "running":
-                call["state"] = "completed"
-        except asyncio.CancelledError:
-            call["state"] = "cancelled"
-            raise
-        except Exception:
-            call["state"] = "failed"
-            raise
-        finally:
-            call["ms"] = _elapsed(call["start"])
-
-    def snapshot(self) -> list[dict[str, Any]]:
-        return [
-            {
-                "name": c["name"],
-                "state": c["state"],
-                "ms": round(c.get("ms", _elapsed(c["start"])), 1),
-            }
-            for c in self.calls
-        ]
 
 
 class _Gemini(Gemini):
@@ -122,6 +152,56 @@ class _Gemini(Gemini):
     metrics: dict[str, float]
     trace: CallTrace
     max_calls: int
+    context_budget: int
+
+    def prepare(self, messages: list[Message]) -> list[dict[str, Any]]:
+        # Agno's automatic conversation summary replaces the ten-run replay policy.
+        # Use Agno's compressed tool content instead. Keep original reads and user turns.
+        def visible(m: Message) -> dict[str, Any]:
+            return {
+                "role": m.role,
+                "content": m.get_content(use_compressed_content=True),
+                "tool": m.tool_name,
+                "calls": [t.get("function") for t in m.tool_calls or []],
+            }
+
+        payload = [visible(m) for m in messages]
+        size = len(json.dumps(payload, ensure_ascii=False).encode())
+        if size >= self.context_budget * 3:
+            for i, m in enumerate(messages[:-1]):
+                if (
+                    m.role != "tool"
+                    or m.tool_name not in {"search_content", "list_files"}
+                    or m.compressed_content
+                    or not isinstance(m.content, str)
+                ):
+                    continue
+                if len(m.content) < 200:
+                    continue
+                with self.trace.measure("compaction") as event:
+                    before = len(m.content.encode())
+                    page = json.loads(m.content)
+                    m.compressed_content = json.dumps(
+                        {
+                            "matches_found": page["matches_found"],
+                            "offset": page["offset"],
+                            "next_offset": page["next_offset"],
+                            "note": "Earlier page compacted. Repeat this search for details.",
+                        }
+                    )
+                    payload[i] = visible(m)
+                    size -= before - len(m.compressed_content)
+                    event.update(
+                        index=i,
+                        tool=m.tool_name,
+                        before_bytes=before,
+                        after_bytes=len(m.compressed_content),
+                    )
+                    self.metrics["compactions"] += 1
+                if size < self.context_budget * 3:
+                    break
+        return payload
+
     failure: str | None = None
 
     async def ainvoke(self, *args: Any, **kwargs: Any) -> ModelResponse:
@@ -129,10 +209,27 @@ class _Gemini(Gemini):
             self.failure = "budget"
             raise AgentError(self.failure)
         self.metrics["model_calls"] += 1
+        if (
+            self.metrics["model_calls"] == self.max_calls
+            or self.metrics["tool_calls"] >= self.max_calls - 1
+        ):
+            kwargs["tools"] = None
+        payload = self.prepare(kwargs["messages"])
+        kwargs["compress_tool_results"] = True
         start = perf_counter()
         try:
-            with self.trace.measure("gemini"):
+            with self.trace.measure("gemini") as call:
+                call.update(
+                    context_bytes=len(json.dumps(payload, ensure_ascii=False).encode()),
+                    input=payload,
+                    tools=kwargs.get("tools"),
+                    schema=Draft.model_json_schema(),
+                )
                 response = await super().ainvoke(*args, **kwargs)
+                call["output"] = {
+                    "content": response.content,
+                    "calls": [t.get("function") for t in response.tool_calls or []],
+                }
         except ModelProviderError as exc:
             self.failure = {
                 400: "configuration",
@@ -145,12 +242,20 @@ class _Gemini(Gemini):
             }.get(exc.status_code, "unavailable")
             if "timeout" in type(exc.__cause__).__name__.lower():
                 self.failure = "timeout"
+            call["status_code"] = exc.status_code
+            if delay := re.search(r"retry in ([0-9]+(?:[.][0-9]+)?)s", str(exc), re.I):
+                call["retry_after_s"] = float(delay[1])
             raise
         duration = _elapsed(start)
         self.metrics["model_ms"] += duration
         if not response.tool_calls:
             self.metrics["generation_ms"] = duration
         if usage := response.response_usage:
+            call["usage"] = {
+                "input_tokens": usage.input_tokens or 0,
+                "output_tokens": (usage.output_tokens or 0) + (usage.reasoning_tokens or 0),
+                "cached_tokens": usage.cache_read_tokens or 0,
+            }
             self.metrics["input_tokens"] += usage.input_tokens or 0
             self.metrics["output_tokens"] += (usage.output_tokens or 0) + (
                 usage.reasoning_tokens or 0
@@ -159,22 +264,38 @@ class _Gemini(Gemini):
         return response
 
 
+def _async_tool(function: Callable[..., str]) -> Callable[..., Awaitable[str]]:
+    @wraps(function)
+    async def run(**kwargs: Any) -> str:
+        return await asyncio.to_thread(function, **kwargs)
+
+    return run
+
+
 class _Turn:
     def __init__(self, settings: Settings, status: Callable[[str], None], trace: CallTrace):
         self.trace = trace
         self.settings = settings
         self.status = status
         self.metrics: dict[str, float] = defaultdict(float, tool_calls=0, read_ms=0, search_ms=0)
+        trace.metrics = self.metrics
         self.reads: list[tuple[str, int, int]] = []
         self.failure: str | None = None
         self.looked_up = False
+        self.coverage: dict[str, int] = {}
 
     async def track(
         self, function_name: str, function_call: Callable[..., Awaitable[str]], args: dict[str, Any]
     ) -> str:
         self.metrics["tool_calls"] += 1
         with self.trace.measure(function_name) as call:
-            return await self._run_tool(function_name, function_call, args, call)
+            call["args"] = dict(args)
+            if self.metrics["tool_calls"] > self.settings.tool_limit:
+                self.failure = "budget"
+                raise AgentError("budget")
+            output = await self._run_tool(function_name, function_call, args, call)
+            call["output"] = output
+            return output
 
     async def _run_tool(
         self,
@@ -185,47 +306,56 @@ class _Turn:
     ) -> str:
         reading = function_name == "read_file"
         self.status("Reading the document…" if reading else "Searching documents…")
-        if reading:
-            path = args.get("path", "")
-            first = max(1, int(args.get("start_line") or 1))
-            last = max(first, int(args.get("end_line") or first + 119))
-            if not path.endswith(".md"):
-                call["state"] = "failed"
-                self.failure = "search"
-                return "Choose a Markdown file from list_files."
-            args["encoding"] = "utf-8"
-            args["start_line"] = first
-            args["end_line"] = min(last, first + 119)
-        elif function_name == "list_files" and ".." in (args.get("pattern") or ""):
-            call["state"] = "failed"
-            self.failure = "search"
-            return "Use a filename pattern inside the document folder."
         start = perf_counter()
         result = await function_call(**args)
         self.metrics["read_ms" if reading else "search_ms"] += _elapsed(start)
         if result.startswith("Error"):
             call["state"] = "failed"
+            call["error"] = result
             self.failure = "search"
             return "Unable to access that document or directory. Check its name with list_files."
-        if function_name == "list_files":
-            result = json.dumps([entry["path"] for entry in json.loads(result)["files"]])
-        if len(result) > 16000:
-            call["state"] = "failed"
-            self.failure = "budget"
-            return "The result is too long. Request a smaller line range or narrow the search."
-        if function_name == "search_content" or (reading and result):
-            self.looked_up = True
+        if function_name in {"list_files", "search_content"}:
+            page = json.loads(result)
+            call.update(
+                {k: page.get(k) for k in ("matches_found", "returned", "next_offset", "truncated")}
+            )
+            if function_name == "search_content":
+                key = json.dumps(
+                    {
+                        k: v
+                        for k, v in args.items()
+                        if k not in {"offset", "limit", "context_lines"}
+                    },
+                    sort_keys=True,
+                )
+                covered = self.coverage.get(key, 0)
+                if page["offset"] <= covered:
+                    self.coverage[key] = max(covered, page["offset"] + page["returned"])
+                    if not page["truncated"]:
+                        self.looked_up = True
         if reading and result:
-            self.reads.append((path, first, first + result.count("\n")))
+            first = int(result.partition(":")[0])
+            last = first + result.count("\n")
+            call.update(path=args["path"], start_line=first, end_line=last)
+            if not re.search(r" \[next_char_offset=\d+\]$", result):
+                self.looked_up = True
+                self.reads.append((args["path"], first + bool(args.get("char_offset")), last))
         return result
 
     def verify(self, run_output: RunOutput, session: AgentSession) -> None:
+        with self.trace.measure("verify") as call:
+            self._verify(run_output, session)
+            call["output"] = run_output.content
+
+    def _verify(self, run_output: RunOutput, session: AgentSession) -> None:
         self.status("Checking sources…")
         start = perf_counter()
         try:
             draft = Draft.model_validate(run_output.content)
             if draft.kind == "not_found" and (self.failure or not self.looked_up):
                 self.failure = self.failure or "search"
+                raise ValueError
+            if draft.kind != "answer" and draft.citations:
                 raise ValueError
             sources = []
             if draft.kind == "answer":
@@ -241,8 +371,22 @@ class _Turn:
                         raise ValueError
                     source = get_source(self.settings, ref.path, ref.start_line, ref.end_line)
                     sources.append(Source.model_validate(source))
+            elif draft.kind == "not_found":
+                content = (
+                    "在現有的 ViewSonic 文件中找不到相關資訊。"
+                    if draft.language.startswith("zh")
+                    else REPLIES["not_found"]
+                )
             else:
-                content = REPLIES[draft.kind]
+                content = draft.content.strip() or REPLIES[draft.kind]
+                if (
+                    not content.endswith(("?", "\uff1f", "\u061f"))
+                    or re.search(r"[.!]\s|[\u3002\uff01]", content)
+                    or len(content) > 500
+                    or "\n" in content
+                ):
+                    raise ValueError
+            cards = product_cards(draft.recommended_paths, sources)
         except (ValueError, OSError, sqlite3.Error) as exc:
             if isinstance(exc, sqlite3.Error):
                 self.failure = "database"
@@ -251,7 +395,15 @@ class _Turn:
             self.failure = self.failure or "invalid_citation"
             raise OutputCheckError(ERRORS[self.failure]) from exc
         self.metrics["citation_ms"] = _elapsed(start)
-        run_output.content = Answer(content=content, sources=sources, metrics={})
+        run_output.content = Answer(content=content, sources=sources, cards=cards, metrics={})
+        # Agno replays messages separately from the object rendered in the UI.
+        if draft.kind != "answer" and run_output.messages:
+            for message in reversed(run_output.messages):
+                if message.role == "assistant" and not message.tool_calls:
+                    message.content = draft.model_copy(
+                        update={"content": content}
+                    ).model_dump_json()
+                    break
         if run_output.input and session.session_data is not None:
             session.session_data.setdefault(
                 "session_name", run_output.input.input_content_string()[:80]
@@ -301,24 +453,28 @@ async def ask(
     model.metrics = turn.metrics
     model.trace = turn.trace
     model.max_calls = settings.tool_limit + 1
-    workspace = Workspace(root=settings.documents, allowed=["list", "read"], confirm=[])
+    model.context_budget = settings.context_budget
+    search = DocumentSearch(settings.documents)
     preflight = perf_counter()
     with _chat(settings) as db:
-        session = db.get_session(session_id=session_id, runs_limit=1)
-        if session is not None and (
-            not isinstance(session, AgentSession) or session.user_id != user_id
-        ):
-            raise AgentError("database")
-        paths = model_paths(settings, question)
-        instructions = INSTRUCTIONS
-        if paths:
-            instructions += "\nCandidate paths for exact model matches: " + json.dumps(paths)
+        with turn.trace.measure("db_open"):
+            session = db.get_session(session_id=session_id, runs_limit=1)
+            if session is not None and (
+                not isinstance(session, AgentSession) or session.user_id != user_id
+            ):
+                raise AgentError("database")
+            paths = model_paths(settings, question)
+            instructions = INSTRUCTIONS.replace("{tool_limit}", str(settings.tool_limit))
+            if paths:
+                instructions += "\nCandidate paths for exact model matches: " + json.dumps(paths)
         turn.metrics["db_ms"] = _elapsed(preflight)
         agent = Agent(
             id="viewsonic",
             model=model,
             instructions=instructions,
-            tools=[workspace, DocumentSearch(settings.documents).search_content],
+            tools=[
+                _async_tool(f) for f in (search.list_files, search.search_content, search.read_file)
+            ],
             tool_hooks=[turn.track],
             post_hooks=[turn.verify],
             tool_call_limit=settings.tool_limit,
@@ -342,8 +498,9 @@ async def ask(
         if result.status != RunStatus.completed or not isinstance(result.content, Answer):
             raise AgentError(model.failure or turn.failure or "unavailable")
         check = perf_counter()
-        if not result.run_id or db.get_run(result.run_id, deserialize=False) is None:
-            raise AgentError("database")
+        with turn.trace.measure("db_confirm"):
+            if not result.run_id or db.get_run(result.run_id, deserialize=False) is None:
+                raise AgentError("database")
         turn.metrics["db_ms"] += _elapsed(check)
         turn.metrics["agent_ms"] = _elapsed(start)
         result.content.metrics = dict(turn.metrics)

@@ -23,8 +23,17 @@ def tool(name, **args):
     return step(function_call=types.FunctionCall(name=name, args=args))
 
 
-def reply(kind, content="", citations=()):
-    return step(text=json.dumps({"kind": kind, "content": content, "citations": citations}))
+def reply(kind, content="", citations=(), recommended_paths=()):
+    return step(
+        text=json.dumps(
+            {
+                "kind": kind,
+                "content": content,
+                "citations": citations,
+                "recommended_paths": recommended_paths,
+            }
+        )
+    )
 
 
 def simulate(monkeypatch, *steps):

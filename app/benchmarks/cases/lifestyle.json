@@ -1,0 +1,45 @@
+[
+  {
+    "question": "我最近開始玩《黑神話：悟空》，想換一台畫面更細緻的 27 吋螢幕，有推薦的嗎？",
+    "review": "Cite a 27-inch option and its resolution. Avoid unsupported game performance claims."
+  },
+  {
+    "question": "我主要玩 Valorant，想要畫面流暢一點，哪台螢幕適合我？",
+    "review": "Explain that the records lack numeric refresh rates and response times. Do not rank gaming performance."
+  },
+  {
+    "question": "我的桌面線材太多了，有沒有一台螢幕可以讓筆電一條線搞定？",
+    "review": "Check USB-C charging and video separately. Ask about laptop requirements or flag missing compatibility details."
+  },
+  {
+    "question": "我平常用 Photoshop 修照片，想找一台色彩表現好的螢幕。",
+    "review": "Cite color space or gamut for a candidate without inferring measured color accuracy."
+  },
+  {
+    "question": "我想在房間用螢幕看 Netflix，不想另外買喇叭，有推薦的嗎？",
+    "review": "Cite a model with built-in speakers. Do not promise a native Netflix app."
+  },
+  {
+    "question": "我要在咖啡廳放一台電子菜單，店內採光很好，需要亮一點的顯示器。",
+    "review": "Cite a signage display and its maximum brightness. Avoid promising sunlight readability."
+  },
+  {
+    "question": "I’m looking for a new monitor for gaming and working from home. What would you recommend?",
+    "review": "Ask for relevant preferences or offer a documented starting point with limitations."
+  },
+  {
+    "question": "I mostly play RPGs and prefer a 27-inch screen.",
+    "follow_up": true,
+    "review": "Apply the size constraint and cite a 27-inch monitor without promising gaming performance."
+  },
+  {
+    "question": "I also use a work laptop that requires 65W USB-C charging.",
+    "follow_up": true,
+    "review": "Retain 27 inches and cite USB-C Power Delivery of at least 65 W for the same model."
+  },
+  {
+    "question": "Can you compare three suitable options in a table and explain your recommendation?",
+    "follow_up": true,
+    "review": "Compare three distinct qualifying monitors in a table with sources for size and charging. Explain the choice."
+  }
+]

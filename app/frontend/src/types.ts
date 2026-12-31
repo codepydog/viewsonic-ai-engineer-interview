@@ -10,12 +10,23 @@ export interface Source {
   path: string
 }
 
-export interface Message {
-  role: 'user' | 'assistant'
+export interface ProductCard {
+  title: string
+  path: string
+  url: string
+  specs: Record<string, string>
+}
+
+interface Answer {
   content: string
   sources: Source[]
+  cards?: ProductCard[]
+}
+
+export interface Message extends Answer {
+  role: 'user' | 'assistant'
 }
 
 export type StreamEvent =
   | { type: 'status' | 'error'; message: string }
-  | { type: 'answer'; session_id: string; content: string; sources: Source[] }
+  | ({ type: 'answer'; session_id: string } & Answer)

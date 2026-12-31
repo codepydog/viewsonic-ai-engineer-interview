@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.agent.agent import AgentError
+from backend.agent.trace import CallTrace
 from backend.api.routes import router
 from backend.config import APP_DIR, Settings
 from backend.database import build_catalog
@@ -37,9 +38,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, exc: RequestValidationError) -> JSONResponse:
+        headers = {}
+        if request.url.path == "/api/ask":
+            trace = CallTrace(case_id=request.headers.get("x-benchmark-case", ""))
+            trace.save(cfg, error="invalid_input")
+            headers["X-Request-ID"] = trace.request_id
         return JSONResponse(
             {"detail": "Enter a question of 1 to 2000 characters and a valid conversation ID."},
             status_code=422,
+            headers=headers,
         )
 
     @app.exception_handler(AgentError)
