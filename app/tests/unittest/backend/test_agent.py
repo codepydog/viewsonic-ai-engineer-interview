@@ -71,7 +71,78 @@ class TestGrounding:
         assert not get_history("display", "alice", settings)
 
 
+class TestDiscovery:
+    def test_paged_negative_search_replays_only_verified_reply(self, settings, monkeypatch):
+        generate = simulate(
+            monkeypatch,
+            tool("search_content", query="power", limit=1),
+            tool("search_content", query="power", limit=2, offset=1),
+            reply("not_found", "It can supply 180W."),
+            reply("clarify_question", "Which connection do you need?"),
+        )
+        assert "couldn't find" in _ask(settings, "Does EX100 support wireless power?").content
+        _ask(settings, "What about wired?")
+        assert "180W" not in str(generate.await_args_list[-1].kwargs["contents"])
+
+    def test_rejects_an_uncited_answer_disguised_as_clarification(self, settings, monkeypatch):
+        simulate(
+            monkeypatch,
+            reply("clarify_model", "The EX100 delivers 180 watts. What laptop do you have?"),
+        )
+        with pytest.raises(AgentError, match="verify"):
+            _ask(settings)
+
+    def test_compact_search_preserves_requirements_and_read_evidence(self, settings, monkeypatch):
+        path = "manuals/EX100.md"
+        settings.context_budget = 1
+        prompt = "Which size and power do you need?"
+        generate = simulate(
+            monkeypatch,
+            reply("clarify_question", prompt),
+            tool("search_content", query="power", context_lines=2),
+            tool("read_file", path=path, start_line=14, line_count=2),
+            reply(
+                "answer",
+                "**EX100** provides 65 W.",
+                [{"path": path, "start_line": 15, "end_line": 15}],
+                [path],
+            ),
+        )
+        assert _ask(settings, "I need a display for a laptop").content == prompt
+        answer = _ask(settings, "65 W")
+        last = str(generate.await_args_list[-1].kwargs["contents"])
+        assert "display for a laptop" in last and "65 W" in last and "compacted" in last
+        assert "15: | USB-C power delivery" in last
+        assert answer.metrics["compactions"] == 1
+        assert answer.cards[0].specs == {"USB-C power delivery": "65 W"}
+        history = get_history("display", "alice", settings)
+        assert history[-1]["cards"] == [answer.cards[0].model_dump()]
+
+    def test_rejects_unverified_recommendation(self, settings, monkeypatch):
+        path = "manuals/EX100.md"
+        simulate(
+            monkeypatch,
+            tool("read_file", path=path),
+            reply(
+                "answer",
+                "EX200",
+                [{"path": path, "start_line": 15, "end_line": 15}],
+                ["manuals/EX200.md"],
+            ),
+        )
+        with pytest.raises(AgentError, match="verify"):
+            _ask(settings)
+
+
 class TestFailures:
+    def test_last_call_is_reserved_for_an_answer(self, settings, monkeypatch):
+        settings.tool_limit = 1
+        generate = simulate(
+            monkeypatch, tool("search_content", query="nothing"), reply("not_found")
+        )
+        assert "couldn't find" in _ask(settings).content
+        assert not generate.await_args_list[-1].kwargs["config"].tools
+
     @pytest.mark.parametrize(
         "steps",
         [

@@ -1,6 +1,5 @@
 import asyncio
 import json
-import logging
 import re
 import secrets
 import sqlite3
@@ -15,12 +14,12 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 
 from backend.agent import agent
+from backend.agent.trace import CallTrace
 from backend.api.schemas import Question
 from backend.config import Settings
 from backend.database import count_documents
 
 router = APIRouter(prefix="/api")
-log = logging.getLogger("uvicorn.error")
 
 
 def visitor(request: Request, response: Response) -> str:
@@ -77,22 +76,15 @@ def event(kind: str, **fields: Any) -> str:
 
 @router.post("/ask")
 async def ask(question: Question, request: Request) -> StreamingResponse:
-    start = perf_counter()
-    settings: Settings = request.app.state.settings
-    await asyncio.to_thread(check_catalog, request)
-    if (authorization := request.headers.get("authorization")) is not None:
-        token = re.fullmatch(r"Bearer ([!-~]{1,512})", authorization, re.IGNORECASE)
-        if not token:
-            raise HTTPException(400, "Check the Gemini API key in Settings.")
-        settings = settings.model_copy(update={"api_key": token[1]})
-    if not settings.api_key:
-        raise HTTPException(503, "Add a key in Settings or set GEMINI_API_KEY on the server.")
     session = str(question.session_id or uuid4())
-    request_id = uuid4().hex
+    trace = CallTrace(question.question, session, request.headers.get("x-benchmark-case", ""))
+    settings: Settings = request.app.state.settings
+    server_key = settings.api_key
 
     async def events() -> AsyncIterator[str]:
         active: set[str] = request.app.state.active
         if session in active:
+            trace.save(settings, error="busy", server_key=server_key)
             yield event(
                 "error",
                 code="busy",
@@ -101,19 +93,6 @@ async def ask(question: Question, request: Request) -> StreamingResponse:
             return
         active.add(session)
         queue: asyncio.Queue[str | None] = asyncio.Queue()
-        trace = agent.CallTrace()
-
-        def log_failure(code: str) -> None:
-            log.warning(
-                json.dumps(
-                    {
-                        "request_id": request_id,
-                        "error": code,
-                        "total_ms": round((perf_counter() - start) * 1000, 1),
-                        "calls": trace.snapshot(),
-                    }
-                )
-            )
 
         async def run() -> agent.Answer:
             try:
@@ -124,52 +103,74 @@ async def ask(question: Question, request: Request) -> StreamingResponse:
                 queue.put_nowait(None)
 
         task = asyncio.create_task(run())
-        processing_ms = (perf_counter() - start) * 1000
+        processing_ms = (perf_counter() - trace.start) * 1000
+        error = "cancelled"
+        answer = None
         try:
             yield event("status", message="Checking your question…")
             while (message := await queue.get()) is not None:
                 yield event("status", message=message)
             answer = await task
-            metrics = {
+            trace.metrics = {
                 **answer.metrics,
                 "request_ms": processing_ms,
-                "total_ms": (perf_counter() - start) * 1000,
+                "total_ms": (perf_counter() - trace.start) * 1000,
             }
-            log.info(
-                json.dumps(
-                    {"request_id": request_id, "metrics": metrics, "calls": trace.snapshot()}
-                )
-            )
-            yield event(
+            result = event(
                 "answer",
                 session_id=session,
-                content=answer.content,
-                sources=[s.model_dump() for s in answer.sources],
-                metrics=metrics,
+                **answer.model_dump(exclude={"metrics"}),
+                metrics=trace.metrics,
             )
+            error = ""
+            yield result
         except agent.AgentError as exc:
-            log_failure(exc.code)
-            yield event("error", code=exc.code, message=exc.message)
+            error = exc.code
+            yield event("error", code=error, message=exc.message)
         except sqlite3.Error, OSError:
-            log_failure("database")
+            error = "database"
+            yield event("error", code=error, message="Local storage is unavailable. Please retry.")
+        except Exception:
+            error = "internal"
             yield event(
-                "error", code="database", message="Local storage is unavailable. Please retry."
-            )
-        except Exception as exc:
-            log.error(json.dumps({"request_id": request_id, "error": type(exc).__name__}))
-            yield event(
-                "error", code="internal", message="Could not complete the request. Please retry."
+                "error", code=error, message="Could not complete the request. Please retry."
             )
         finally:
             active.discard(session)
             task.cancel()
             with suppress(asyncio.CancelledError, Exception):
                 await task
+            trace.save(settings, answer=answer, error=error or None, server_key=server_key)
 
-    stream = StreamingResponse(events(), media_type="application/x-ndjson")
+    stream = StreamingResponse(
+        events(), media_type="application/x-ndjson", headers={"X-Request-ID": trace.request_id}
+    )
     user = visitor(request, stream)
-    if question.session_id and not await asyncio.to_thread(
-        agent.owns_session, session, user, settings
-    ):
-        raise HTTPException(404, "Conversation not found.")
+    try:
+        with trace.measure("preflight"):
+            if (authorization := request.headers.get("authorization")) is not None:
+                token = re.fullmatch(r"Bearer ([!-~]{1,512})", authorization, re.IGNORECASE)
+                if not token:
+                    raise HTTPException(400, "Check the Gemini API key in Settings.")
+                settings = settings.model_copy(update={"api_key": token[1]})
+            await asyncio.to_thread(check_catalog, request)
+            if not settings.api_key:
+                raise HTTPException(
+                    503, "Add a key in Settings or set GEMINI_API_KEY on the server."
+                )
+            if question.session_id and not await asyncio.to_thread(
+                agent.owns_session, session, user, settings
+            ):
+                raise HTTPException(404, "Conversation not found.")
+    except HTTPException as exc:
+        trace.save(settings, error=f"http_{exc.status_code}", server_key=server_key)
+        exc.headers = {"X-Request-ID": trace.request_id}
+        raise
+    except (agent.AgentError, sqlite3.Error, OSError) as exc:
+        trace.save(settings, error="database", server_key=server_key)
+        raise HTTPException(
+            503,
+            "Local storage is unavailable. Please retry.",
+            headers={"X-Request-ID": trace.request_id},
+        ) from exc
     return stream

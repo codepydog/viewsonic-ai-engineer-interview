@@ -1,6 +1,23 @@
 import { ChevronDown, ExternalLink, FileText } from 'lucide-react'
+import Markdown, { type Components } from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { sourceLink } from '../sourceLink'
 import type { Message } from '../types'
+import ProductCards from './ProductCards'
+
+// Only verified sources can create links. Model output cannot embed external resources.
+const allowed = [
+  'p', 'strong', 'em', 'del', 'br', 'hr', 'ul', 'ol', 'li', 'code', 'pre',
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
+]
+
+const components: Components = {
+  table: ({ children }) => (
+    <div className="overflow-x-auto rounded-xl border border-line">
+      <table>{children}</table>
+    </div>
+  ),
+}
 
 export default function ChatMessage({ message }: { message: Message }) {
   if (message.role === 'user') {
@@ -16,7 +33,13 @@ export default function ChatMessage({ message }: { message: Message }) {
       <h2 className="mb-2 flex items-center gap-2 text-sm font-medium">
         <img src="/guide.svg" width="24" height="24" alt="" /> Product Guide
       </h2>
-      <p className="whitespace-pre-wrap">{message.content}</p>
+      <div className="answer">
+        <Markdown remarkPlugins={[remarkGfm]} allowedElements={allowed} skipHtml unwrapDisallowed
+          components={components}>
+          {message.content}
+        </Markdown>
+      </div>
+      {!!message.cards?.length && <ProductCards cards={message.cards} sources={message.sources} />}
       {message.sources.length > 0 && (
         <section aria-label="Sources" className="mt-4 space-y-2 text-sm">
           <h3 className="font-medium text-muted">Sources</h3>

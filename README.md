@@ -1,6 +1,6 @@
 # ViewSonic AI Engineer Take-Home Assignment
 
-This assistant answers questions about ViewSonic products, cites the original passages and tells users when it cannot find supporting evidence.
+Ask about a ViewSonic display or describe what you need. The assistant compares products, cites the original specifications and tells you when it cannot find evidence.
 
 ## Demo
 
@@ -12,17 +12,26 @@ Select **Open source document** to verify an answer. In supported browsers, the 
 
 [resolution]: https://www.energystar.gov/productfinder/product/certified-displays/details/4511323#:~:text=Native%20Resolution%20(pixels),2560%20x%201440
 
+<details>
+<summary>See a recommendation with a comparison table and source cards</summary>
+
+A shopper asks in Traditional Chinese for a sharper 27-inch gaming display. This replay of a [live benchmark response](docs/experiments.md#product-discovery) shows how to compare three options and open their records.
+
+![A comparison of three 27-inch 4K monitors with specifications copied from their cited ENERGY STAR records](docs/assets/discovery.png)
+
+</details>
+
 ## Quick start
 
 The demo includes [247 ENERGY STAR display records](documents/INDEX.md). No separate import is required.
 
-Copy `.env.example` to `.env`, set `GEMINI_API_KEY` with your [Gemini API key](https://aistudio.google.com/apikey), then run the following command.
+Start from the repository root. You can enter a [Gemini API key](https://aistudio.google.com/apikey) in the UI after startup. For a persistent server key, first copy `.env.example` to `.env` and set `GEMINI_API_KEY`.
 
 ```sh
 docker compose up
 ```
 
-Check [API health](http://localhost:8000/api/health) for the document count, then open [localhost:8000](http://localhost:8000). For a temporary key, open **Settings → Model** or type `/model`, paste your key and select **Save**. Refresh to clear it.
+Check [API health](http://localhost:8000/api/health) for the document count, then open [localhost:8000](http://localhost:8000). For a temporary key, open **Settings → Model** or type `/model`, paste your key and select **Save**. Refresh to clear it. Chat history and [request traces](docs/development.md#request-traces) stay in the local Docker volume.
 
 ## Try it
 

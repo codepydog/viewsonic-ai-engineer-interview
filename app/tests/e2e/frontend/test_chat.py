@@ -13,6 +13,48 @@ def submit(page: Page, question: str) -> None:
 
 
 class TestChat:
+    def test_recommendation_markdown_and_card_survive_mobile_reload(self, page, gemini):
+        path = "manuals/EX100.md"
+        question = "Which monitor can charge my laptop?"
+        gemini.side_effect = [
+            tool("read_file", path=path),
+            reply(
+                "answer",
+                "### Charging options\n\n- Consider the **EX100**.\n\n"
+                "| Product | Resolution | Power |\n| --- | --- | --- |\n"
+                "| EX100 | 2560 x 1440 | 65 W |\n\n"
+                "[Untrusted](https://example.com) ![pixel](https://example.com/track) "
+                "<img src=x onerror=alert(1)>",
+                [{"path": path, "start_line": 14, "end_line": 15}],
+                recommended_paths=[path],
+            ),
+        ]
+        submit(page, question)
+        expect(page.get_by_role("heading", name="Charging options")).to_be_visible()
+        expect(page.locator("li strong")).to_have_text("EX100")
+        expect(page.get_by_role("cell", name="65 W")).to_be_visible()
+        expect(page.locator(".answer a, .answer img")).to_have_count(0)
+        card = page.get_by_role("region", name="Recommended products")
+        expect(card.get_by_role("heading")).to_contain_text("EX100")
+        expect(card.locator("dd")).to_have_text(["2560 x 1440", "65 W"])
+        expect(card.get_by_role("link")).to_have_attribute(
+            "href",
+            "https://manuals.viewsonic.com/example#:~:text=Native%20Resolution%20(pixels),"
+            "2560%20x%201440&text=USB%2DC%20power%20delivery,65%20W",
+        )
+        page.set_viewport_size({"width": 375, "height": 800})
+        page.reload()
+        page.get_by_role("button", name="Open sidebar").click()
+        page.get_by_role("button", name=question).click()
+        expect(card.get_by_role("link")).to_be_visible()
+        expect(page.get_by_role("table")).to_be_visible()
+        assert page.get_by_role("log").evaluate("log => log.scrollWidth <= log.clientWidth")
+        scroll = page.locator(".answer div:has(> table)")
+        scroll.evaluate("el => el.scrollLeft = 25")
+        page.get_by_role("textbox", name="Product question").fill("Compare")
+        assert scroll.evaluate("el => el.scrollLeft") > 0
+        assert gemini.await_count == 2
+
     def test_citation_jump_follow_up_and_restored_history(self, page, gemini):
         path = "manuals/EX100.md"
         gemini.side_effect = [
@@ -92,9 +134,10 @@ class TestChat:
         expect(key).to_have_attribute("type", "password")
         key.fill("temporary-demo-key")
         page.get_by_role("button", name="Save").click()
-        gemini.side_effect = [reply("clarify_model")]
+        follow_up = "Which monitor and laptop are you connecting?"
+        gemini.side_effect = [reply("clarify_model", follow_up)]
         submit(page, "Which input should I use?")
-        expect(page.get_by_text("Which ViewSonic model are you using?")).to_be_visible()
+        expect(page.get_by_text(follow_up)).to_be_visible()
         page.reload()
         submit(page, RESOLUTION)
         expect(page.get_by_role("alert")).to_contain_text("Add a key in Settings")

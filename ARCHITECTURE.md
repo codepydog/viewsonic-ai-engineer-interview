@@ -6,7 +6,7 @@ With that in mind, I define the goal of this assignment as **helping users quick
 
 **What counts as success?** Before choosing a model or retrieval method, I would define a benchmark around the questions users actually ask. A successful answer gives the correct fact for the right product and cites a passage the user can verify. If the model is ambiguous, the agent should ask for clarification. If the documents lack evidence, it should say so.
 
-This assignment uses a hypothetical support scenario. The [benchmark](app/benchmarks/README.md) explains how I check answers and citations, and the [five-question trial](docs/experiments.md#five-questions) shows the results. A representative benchmark would need real support questions and reviewed answers to measure how often users get the help they need, how long it takes and what each resolved question costs.
+A shopper may have requirements but no model number. Success then means finding products that meet those requirements and explaining what the documents cannot confirm. The [benchmark](app/benchmarks/README.md) covers five support questions and ten discovery turns. These examples illustrate the method. A representative benchmark needs real customer questions and reviewed answers.
 
 # 2. High-Level Architecture
 
@@ -20,11 +20,12 @@ The system has two paths. A local import prepares the documents. At question tim
 
 1. The user asks about a product. The backend checks SQLite for matching model numbers and uses [recent conversation history](#conversation-history) to interpret follow-up questions.
 2. Gemini decides what to look up. The local Agno agent runs the requested tools and sends their results back to Gemini. The browser shows progress during the search.
-3. Gemini returns a draft with file paths and line numbers. The backend checks the references, extracts the original passages from disk and attaches the source URLs from SQLite.
+3. Gemini returns a draft, cited line ranges and optional product paths. The backend checks that each range was read during this turn and that the file still matches its catalog digest. It extracts the passage from disk and the URL from SQLite.
+4. The UI renders Markdown with a restricted set of elements. Only verified sources supply links. For product cards, the agent selects the products and the backend extracts up to five specifications from the cited rows. This keeps a generated value out of the card even if the model misinterprets a row in its prose.
 
 If the answer depends on a missing model or region, the agent asks for it. If a search finds no supporting evidence, the agent tells the user what it could not find.
 
-*Local architecture. The diagram shows the intended ViewSonic source. The demo imports ENERGY STAR records through the same local pipeline.*
+*The demo uses ENERGY STAR records. The same import path accepts authorized ViewSonic documents.*
 
 ![The manual ingestion pipeline prepares local files and documents.db. The agent uses chat.db for conversation history and calls Gemini for answers.](docs/assets/architecture.svg)
 
@@ -57,9 +58,13 @@ The trial evaluated only this retrieval strategy. After switching to GNU grep, I
 
 A user may name a monitor once, ask about several features and then ask “Can it charge my laptop?” I increased the history window from three to ten turns to keep the model number available longer without sending the entire conversation. SQLite still stores the conversation separately.
 
-**Proposed hybrid approach.** Ten short questions and ten manual excerpts consume very different amounts of context. I would let the agent choose how much to read within a per-call limit and use [Agno compaction](https://docs.agno.com/features/runtime) to summarize older turns at a token threshold instead of dropping them after a fixed number of turns. Reserve space for the next tool result and answer. A summary can guide a search, but the agent must still read the original lines in the current turn before citing them.
+| Context strategy | Tradeoff |
+| --- | --- |
+| Fixed history alone | Easy to reason about, but a turn can include several large tool results. |
+| Automatic conversation summaries | Can retain older preferences but require model work and may omit exact numbers or quotes. |
+| ✓ Selective compaction | Shortens old discovery pages without rewriting user messages, answers or document reads. It cannot shrink every prompt. |
 
-The prototype keeps the ten-turn window until the [comparison](docs/experiments.md#conversation-history) shows whether longer conversations justify the extra model calls, latency and cost.
+Before each Gemini call, the agent estimates message size from UTF-8 bytes. At the configured threshold it replaces older list and search results with their counts and page offsets using Agno’s compressed message field. The original tool arguments remain available for another lookup. This adds no model calls. A [forced threshold test](docs/experiments.md#conversation-history) checks that an earlier requirement and fresh evidence survive.
 
 ### Search Tool
 
@@ -71,9 +76,17 @@ The prototype keeps the ten-turn window until the [comparison](docs/experiments.
 | ✓ GNU grep | Found the passage and ships with the Docker base image. |
 | ripgrep | Also found the passage and would require an extra package. |
 
-**Decision.** I kept Agno Workspace for listing and reading files and chose **GNU grep** for content search. Both command line tools handled the large file. The [search comparison](docs/experiments.md#search-tools) gave me no reason to add another dependency.
+**Decision.** Both command line tools handled the large file. The [search comparison](docs/experiments.md#search-tools) gave me no reason to add another dependency. GNU grep identifies matching files. Python checks additional phrases in each candidate and returns matching lines in path order.
 
-The tool returns the first matching line from up to ten files and flags truncated results so the agent can narrow the search. The prototype reads up to 120 lines at a time and rejects tool results over 16,000 characters. I would test larger reads separately from history compaction. Summarizing past turns cannot guarantee that a single oversized manual will fit.
+| How much to retrieve | Tradeoff |
+| --- | --- |
+| First ten files | Simple, but the [initial trial](app/benchmarks/lifestyle.md#search-coverage) found 15 qualifying monitors outside the first ten. |
+| ✓ Progressive disclosure | The agent can list summaries, refine a shortlist, page through hits and read selected lines. Each extra lookup consumes part of the turn budget. |
+| Product filters in SQL | Efficient for numerical comparisons, but every new specification needs a reliable mapping and consistent units. |
+
+A page limits how much reaches the model at once. The next offset keeps later matches accessible. The agent can combine literal phrases in the same document and compare values itself. It may still miss a match within ten calls. I would revisit structured filters if exhaustive comparisons become a requirement. See [tool limits](docs/documents.md#search-limits).
+
+The agent met two of ten criteria in the [discovery trial](docs/experiments.md#product-discovery). Six turns used all ten tools. It found three 27-inch 4K displays in one case, but inferred color accuracy from panel type in another. Verifying a quotation cannot establish that the conclusion follows from it.
 
 ## 3.2 Database
 
@@ -138,7 +151,7 @@ I considered the features this agent needs, community activity, the team's learn
 | [AgentScope](https://github.com/agentscope-ai/agentscope) | Supports message exchange between agents | Local document search needs only one agent and its tools |
 | [Strands Agents](https://strandsagents.com/docs/user-guide/concepts/model-providers/gemini/) | Provides a simple agent loop with Python tools and Gemini support | I would need to verify how it handles session history and tool output limits |
 
-**Decision.** I chose **Agno** for its built-in SQLite sessions, tool limits and active [community](https://github.com/agno-agi/agno/discussions). My previous experience with Agno also reduced the learning time for this prototype. When Workspace skipped a large file, I could [replace just the search function](app/backend/agent/search.py) without changing the file reader, session handling or citation checks.
+**Decision.** I chose **Agno** for its built-in SQLite sessions, tool limits and active [community](https://github.com/agno-agi/agno/discussions). My previous experience with Agno also reduced the learning time for this prototype. Agno manages the conversation and tool loop. The [document tools](app/backend/agent/search.py) implement pagination and line selection independently of session storage.
 
 # 4. Failure Cases
 
@@ -168,6 +181,8 @@ The 30-second deadline covers agent execution. The API checks the catalog and se
 
 To distinguish repeated searches from a slow Gemini call, I use [structured logs](app/backend/api/routes.py). Each request ID ties together the sequence, duration and status of [model and tool calls](app/backend/agent/agent.py), including calls interrupted by a timeout.
 
+The console shows timings and status. A [private local trace](docs/development.md#request-traces) also captures visible model inputs and outputs, redacted tool arguments, page counts, token usage, verification and the final result or error.
+
 Many short calls suggest reviewing the search strategy. One slow file read points to local storage. If one Gemini call dominates, I would check input size, network latency and provider errors before attributing the delay to provider load.
 
 For a deployment with multiple instances, see [AWS monitoring](#aws-monitoring).
@@ -196,9 +211,9 @@ Beyond the five cases in the assignment, I considered risks common to agent syst
 | --- | --- | --- |
 | Wrong model attribution | SQLite suggests exact matches. The backend verifies that the agent read the cited lines, checks the file digest and extracts the original text. | A [simulated mismatch](docs/experiments.md#citation-check) passed with a genuine 90 W quote for the VG2456a attributed to the VG2456 (45 W). Test similar names and shared identifiers. Ask for the exact model when specifications conflict. |
 | Prompt injection | Instructions treat documents as data. Tools can only list, search and read. Docker mounts documents read-only. | Test Agno’s [input guardrail](https://docs.agno.com/reference/hooks/prompt-injection-guardrail) on user messages and test malicious documents separately. Dedicated detection is off. |
-| Infinite loop | Agno limits tool calls to 10. The backend caps model calls at 11 and agent execution at 30 seconds. | [Logs](#observability) show call order and duration without arguments. Add repeated-call detection only if redundant searches become a problem. |
-| Context overflow | The agent reads bounded ranges and receives at most ten prior turns. | Test [token-based compaction](#conversation-history) for long conversations while retaining read limits. |
-| Unexpected cost | Successful turns log token usage and call counts. | Include failed turns in cost estimates where usage is available and set spending alerts. |
+| Infinite loop | Agno limits tool calls to 10. The backend caps model calls at 11 and agent execution at 30 seconds. | [Logs](#observability) show repeated arguments and call durations. Add repeated-call detection only if redundant searches become a problem. |
+| Context overflow | The agent reads bounded ranges, receives up to ten previous turns and [compacts older search results](#conversation-history). | Compare token estimates with reported usage on larger collections. |
+| Unexpected cost | Traces include usage reported before a failure and estimated costs. | Set spending alerts. A provider error can leave usage unknown. |
 | Outdated documents | A [digest check](app/tests/unittest/backend/test_documents.py) detects changes to local files. | Check official sources on a schedule and alert on failed updates. |
 | Tool failure | The backend [rejects a negative answer](app/tests/unittest/backend/test_agent.py) if no lookup succeeded or a tool reported an error. | Monitor lookup errors separately from searches that returned no matches. |
 
@@ -233,7 +248,7 @@ To see how often users experience long waits, I would repeat the same questions 
 | Option | What to test |
 | --- | --- |
 | Model selection | Compare Gemini models on direct lookups, follow-up questions and product comparisons. Check which models respond consistently across repeated runs. |
-| Prompt caching | Measure cache hits, latency and input cost when follow-up questions reuse the same context. |
+| Prompt caching | The [Prompt Cache Hit Rate](docs/experiments.md#prompt-cache-hit-rate) was 53.36% across 15 turns. Compare latency and input cost on repeated runs of the same questions to isolate the effect of reuse. |
 | Response caching | Reuse verified answers only for identical, standalone questions. Invalidate cached answers when the source documents change. |
 
 See [Experiments](docs/experiments.md#all-recorded-request-times) for the measurement method and individual timings.
@@ -261,7 +276,7 @@ With sufficient quota, I would address conversation consistency before adding re
 
 ## 6.2 Proposed AWS Deployment
 
-I would keep the existing Docker image and local search because the document collection is small. The main changes are to share conversation state, distribute document updates and scale the application across tasks. Only the local prototype has been tested.
+I would reuse the container build and local search. The AWS version would load a document snapshot at startup, use PostgreSQL for shared conversations and package the importer as a separate task. Only the local prototype has been tested.
 
 ![Proposed AWS deployment with a scheduled ingestion pipeline, a load balancer, ECS tasks, shared chat history, local document snapshots and the external Gemini API.](docs/assets/aws-architecture.svg)
 

@@ -87,7 +87,7 @@
 <text x="804" y="460" font-size="25" fill="#f5f7fc" font-weight="600" text-anchor="middle">Agent</text>
 <rect x="1092.5" y="408.0" width="255" height="88" rx="10" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
 <text x="1220" y="448" font-size="22" fill="#f5f7fc" font-weight="600" text-anchor="middle">Search Tool</text>
-<text x="1220" y="475" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">GNU grep + Workspace</text>
+<text x="1220" y="475" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Paged file search</text>
 <path d="M919 431 H1085" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>
 <text x="1002" y="419" font-size="18" fill="#c2cfe1" font-weight="400" text-anchor="middle">Call</text>
 <path d="M1085 477 H919" fill="none" stroke="#bbc8d9" stroke-width="2"  marker-end="url(#aws-architecture-tip)"/>

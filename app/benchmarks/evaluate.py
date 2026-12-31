@@ -9,6 +9,7 @@ from time import perf_counter, sleep
 from typing import Any
 
 from backend.agent.search import DocumentSearch
+from backend.agent.trace import cost_usd
 from backend.config import Settings
 from backend.database import document_paths, read_metadata
 
@@ -35,14 +36,8 @@ def probe(search: DocumentSearch, evidence: Row, paths: dict[str, str]) -> Row:
 def check_sources(evidence: list[Row], sources: list[Row], root: Path) -> bool:
     if bool(evidence) != bool(sources):
         return False
-    for source in sources:
-        file = (root / source["path"]).resolve()
-        if not file.is_relative_to(root.resolve()) or not file.is_file():
-            return False
-        if source["url"] != read_metadata(file)["source_url"]:
-            return False
-        if not source["passage"] or source["passage"] not in file.read_text(encoding="utf-8"):
-            return False
+    if not passages_match(sources, root):
+        return False
     return all(
         any(
             source["url"] == item["url"] and matches(item["pattern"], source["passage"])
@@ -52,20 +47,35 @@ def check_sources(evidence: list[Row], sources: list[Row], root: Path) -> bool:
     )
 
 
-def cost_usd(metrics: dict[str, float], model: str) -> float | None:
-    # Standard text rates on 2026-12-31 at https://ai.google.dev/gemini-api/docs/pricing
-    rates = {"gemini-helium": (1.50, 0.075, 7.50), "gemini-3.5-flash-lite": (0.30, 0.03, 2.50)}
-    if model not in rates or not metrics.get("input_tokens") or "output_tokens" not in metrics:
-        return None
-    input_price, cache_price, output_price = rates[model]
-    cached = metrics.get("cached_tokens", 0)
-    fresh = metrics["input_tokens"] - cached
-    return (
-        input_price * fresh + cache_price * cached + output_price * metrics["output_tokens"]
-    ) / 1_000_000
+def passages_match(sources: list[Row], root: Path) -> bool:
+    for source in sources:
+        file = (root / source["path"]).resolve()
+        if not file.is_relative_to(root.resolve()) or not file.is_file():
+            return False
+        if source["url"] != read_metadata(file)["source_url"]:
+            return False
+        if not source["passage"] or source["passage"] not in file.read_text(encoding="utf-8"):
+            return False
+    return True
 
 
-def live(cases: list[Row], settings: Settings, pause: float = 0) -> list[Row]:
+def prompt_cache_summary(rows: list[Row]) -> Row:
+    inputs = cached = 0
+    for row in rows:
+        for attempt in [*row.get("prior_attempts", []), row]:
+            metrics = attempt.get("metrics", {})
+            inputs += int(metrics.get("input_tokens", 0))
+            cached += int(metrics.get("cached_tokens", 0))
+    return {
+        "input_tokens": inputs,
+        "cached_tokens": cached,
+        "prompt_cache_hit_rate_pct": round(100 * cached / inputs, 2) if inputs else None,
+    }
+
+
+def live(
+    cases: list[Row], settings: Settings, pause: float = 0, retry_rate_limit: bool = False
+) -> list[Row]:
     from fastapi.testclient import TestClient
 
     from backend.api.main import create_app
@@ -73,39 +83,82 @@ def live(cases: list[Row], settings: Settings, pause: float = 0) -> list[Row]:
     rows: list[Row] = []
     with TestClient(create_app(settings)) as client:
         session = None
-        for case in cases:
+        incomplete = False
+        for number, case in enumerate(cases, 1):
             question = case["question"]
-            if case.get("follow_up") and session is None:
+            manual = "review" in case
+            if not case.get("follow_up"):
+                session = None
+                incomplete = False
+            elif session is None and not manual:
                 rows.append({"question": question, "error": "Previous turn failed"})
                 continue
-            payload = {
-                "question": question,
-                "session_id": session if case.get("follow_up") else None,
-            }
+            elif session is None:
+                incomplete = True
+            payload = {"question": question, "session_id": session}
             if rows and pause:
                 sleep(pause)
-            start = perf_counter()
-            response = client.post("/api/ask", json=payload)
-            elapsed = (perf_counter() - start) * 1000
-            event = json.loads(response.text.splitlines()[-1])
-            row = {"question": question, "client_ms": elapsed}
+            case_id = f"{'discovery' if manual else 'support'}-{number:02d}"
+            attempts = []
+            for attempt in range(2):
+                start = perf_counter()
+                response = client.post(
+                    "/api/ask", json=payload, headers={"X-Benchmark-Case": case_id}
+                )
+                elapsed = (perf_counter() - start) * 1000
+                event = json.loads(response.text.splitlines()[-1])
+                request_id = response.headers["x-request-id"]
+                row: Row = {
+                    "case_id": case_id,
+                    "request_id": request_id,
+                    "question": question,
+                    "client_ms": elapsed,
+                }
+                if event.get("type") == "answer":
+                    break
+                # A failed turn can still have metered calls before the error.
+                trace = settings.trace_dir / f"{request_id}.json"
+                record = json.loads(trace.read_text(encoding="utf-8")) if trace.exists() else {}
+                row["metrics"] = record.get("metrics", {})
+                if event.get("code") != "rate_limited" or not retry_rate_limit or attempt:
+                    break
+                calls = record.get("calls", [])
+                wait = max(
+                    61.0, max((call.get("retry_after_s", 0) for call in calls), default=0) + 1
+                )
+                attempts.append({**row, "error": "rate_limited", "wait_s": wait})
+                sleep(wait)
+            if attempts:
+                row["prior_attempts"] = attempts
             rows.append(row)
-            session = event.get("session_id")
+            if manual:
+                row["review"] = case["review"]
+                if incomplete:
+                    row["history_warning"] = "Incomplete conversation. Review separately."
             if event.get("type") != "answer":
+                incomplete = True
+                if not manual:
+                    session = None
                 row["error"] = event.get("code") or event.get("detail") or response.status_code
-                if row["error"] == "rate_limited":
+                if row["error"] == "rate_limited" and not retry_rate_limit:
                     break
                 continue
+            session = event["session_id"]
             row.update(
                 answer=event["content"],
+                cards=event.get("cards", []),
                 sources=event["sources"],
-                expected_text=matches(case["expect"], event["content"]),
-                expected_evidence=check_sources(
-                    case["evidence"], event["sources"], settings.documents
-                ),
                 metrics=event["metrics"],
                 estimated_usd=cost_usd(event["metrics"], settings.model),
             )
+            if manual:
+                if row["sources"]:
+                    row["passages_match"] = passages_match(row["sources"], settings.documents)
+            else:
+                row["expected_text"] = matches(case["expect"], event["content"])
+                row["expected_evidence"] = check_sources(
+                    case["evidence"], event["sources"], settings.documents
+                )
     return rows
 
 
@@ -115,6 +168,11 @@ def main() -> None:
     parser.add_argument("--documents", type=Path, default=Settings().documents)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--limit", type=int)
+    parser.add_argument(
+        "--retry-rate-limit",
+        action="store_true",
+        help="Retry a rate-limited turn once after at least one minute",
+    )
     parser.add_argument("--pause", type=float, default=0, help="Seconds between live questions")
     parser.add_argument(
         "--live", action="store_true", help="Send questions and documents to Gemini"
@@ -131,7 +189,12 @@ def main() -> None:
     }
     if not paths or not cases:
         parser.error("Provide a nonempty collection and question set.")
-    evidence = [item for case in cases for item in case["evidence"]]
+    manual = all("review" in case for case in cases)
+    if not manual and any("review" in case for case in cases):
+        parser.error("Keep manual and automatically scored questions in separate files.")
+    if manual and not args.live:
+        parser.error("Recommendation questions require --live and manual review.")
+    evidence = [item for case in cases for item in case.get("evidence", [])]
     report: Row = {"documents": len(paths), "questions": args.questions.name}
     if args.live:
         if not Settings().api_key:
@@ -143,18 +206,25 @@ def main() -> None:
             cfg = Settings(
                 documents=root, catalog_db=Path(temp) / "docs.db", chat_db=Path(temp) / "chat.db"
             )
-            rows = live(cases, cfg, args.pause)
-        passed = sum(bool(r.get("expected_text") and r.get("expected_evidence")) for r in rows)
-        report.update(
-            mode="live", model=cfg.model, planned=len(cases), checks_passed=passed, turns=rows
-        )
-        grounded = sum(
-            bool(r.get("sources") and r["expected_text"] and r["expected_evidence"]) for r in rows
-        )
-        if grounded and all(r.get("estimated_usd") is not None for r in rows):
-            report["estimated_usd_per_grounded_pass"] = (
-                sum(r["estimated_usd"] for r in rows) / grounded
+            rows = live(cases, cfg, args.pause, args.retry_rate_limit)
+        report.update(mode="live", model=cfg.model, planned=len(cases), turns=rows)
+        report.update(prompt_cache_summary(rows))
+        if manual:
+            report["scoring"] = "manual"
+        else:
+            report["checks_passed"] = sum(
+                bool(r.get("expected_text") and r.get("expected_evidence")) for r in rows
             )
+            grounded = sum(
+                bool(r.get("sources") and r["expected_text"] and r["expected_evidence"])
+                for r in rows
+            )
+            if grounded and all(
+                r.get("estimated_usd") is not None and not r.get("prior_attempts") for r in rows
+            ):
+                report["estimated_usd_per_grounded_pass"] = (
+                    sum(r["estimated_usd"] for r in rows) / grounded
+                )
     else:
         search = DocumentSearch(root)
         probes = [probe(search, item, paths) for item in evidence]

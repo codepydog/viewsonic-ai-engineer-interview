@@ -39,7 +39,14 @@ export default function App() {
   useEffect(() => { void refreshHistory() }, [])
 
   useEffect(() => {
-    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight
+    const pane = thread.current
+    if (!pane) return
+    pane.scrollTop = pane.scrollHeight
+    const latest = pane.querySelector('[role="log"] > article:last-child')
+    if (latest) {
+      const offset = latest.getBoundingClientRect().top - pane.getBoundingClientRect().top
+      if (offset < 16) pane.scrollTop += offset - 16
+    }
   }, [messages, status])
 
   async function selectSession(id: string | null) {
@@ -80,7 +87,7 @@ export default function App() {
     try {
       const result = await ask(question, sessionId, setStatus, apiKey)
       setMessages((current) => [...current, {
-        role: 'assistant', content: result.content, sources: result.sources,
+        role: 'assistant', content: result.content, sources: result.sources, cards: result.cards,
       }])
       setSessionId(result.session_id)
       void refreshHistory()
