@@ -4,6 +4,10 @@ System design starts with understanding the needs and goals of the people who wi
 
 With that in mind, I define the goal of this assignment as **helping users quickly find answers to product questions and verify them against the original documents** (similar to ViewSonic’s virtual assistant, [Finchy](https://www.viewsonic.com/jp/environmental-social-governance/service)).
 
+**What counts as success?** Before choosing a model or retrieval method, I would define a benchmark around the questions users actually ask. A successful answer gives the correct fact for the right product and cites a passage the user can verify. If the model is ambiguous, the agent should ask for clarification. If the documents lack evidence, it should say so.
+
+This assignment uses a hypothetical support scenario. The [benchmark](app/benchmarks/README.md) explains how I check answers and citations, and the [five-question trial](docs/experiments.md#five-questions) shows the results. A representative benchmark would need real support questions and reviewed answers to measure how often users get the help they need, how long it takes and what each resolved question costs.
+
 # 2. High-Level Architecture
 
 The system has two paths. A local import prepares the documents. At question time, the agent searches that collection and the backend verifies the citations.

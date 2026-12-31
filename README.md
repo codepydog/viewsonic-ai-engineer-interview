@@ -2,6 +2,12 @@
 
 This assistant answers questions about ViewSonic products, cites the original passages and tells users when it cannot find supporting evidence.
 
+## Demo
+
+![The VP2768A resolution question, Gemini’s answer, the expanded ENERGY STAR citation and recent chats](docs/assets/chat-demo.png)
+
+Select **Open source document** to verify the answer against the original [VP2768A specification](https://www.energystar.gov/productfinder/product/certified-displays/details/4511323).
+
 ## Quick start
 
 The demo uses 247 display records. This checkout excludes `documents/`. [Prepare the document collection](docs/documents.md) before starting. Without it, the web page can open but questions will fail.
@@ -18,8 +24,7 @@ Check [API health](http://localhost:8000/api/health) for the document count, the
 
 1. Ask “What is the native resolution of the ViewSonic VP2768A?” and press **Enter**.
 2. In the same chat, ask “What is its maximum USB-C power delivery in watts?”
-3. Under **Sources**, select **Open source document**. Supported browsers highlight the passage if the text matches the source page.
-4. Select **New chat** and ask “What is the warranty period for my VP2768A?” The demo records contain no warranty terms. Reopen the first conversation under **Recent chats**.
+3. Select **New chat** and ask “What is the warranty period for my VP2768A?” The demo records contain no warranty terms. Reopen the first conversation under **Recent chats**.
 
 ## Architecture
 
@@ -33,3 +38,9 @@ Gemini guides the agent’s search through local files. SQLite stores the docume
 - [Development and testing](docs/development.md)
 
 See the [requirements checklist](docs/REQUIREMENTS_CHECKLIST.md) for the assignment requirements and system design questions.
+
+## License
+
+The original code and documentation use the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Section 2 excludes Anthropic and other parties defined there.
+
+This independent interview project is not an official ViewSonic product. The demo uses [ENERGY STAR Certified Displays](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468) data. Third-party materials and trademarks remain subject to their respective terms.
