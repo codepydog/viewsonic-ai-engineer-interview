@@ -50,10 +50,12 @@ def check_catalog(request: Request) -> int:
 
 
 @router.get("/health")
-def health(request: Request) -> dict[str, int | bool]:
+def health(request: Request) -> dict[str, int | bool | str]:
+    settings: Settings = request.app.state.settings
     return {
         "documents": check_catalog(request),
-        "configured": bool(request.app.state.settings.api_key),
+        "configured": bool(settings.api_key),
+        "model": settings.model,
     }
 
 
@@ -81,8 +83,13 @@ async def ask(question: Question, request: Request) -> StreamingResponse:
     start = perf_counter()
     settings: Settings = request.app.state.settings
     await asyncio.to_thread(check_catalog, request)
+    if (authorization := request.headers.get("authorization")) is not None:
+        token = re.fullmatch(r"Bearer ([!-~]{1,512})", authorization, re.IGNORECASE)
+        if not token:
+            raise HTTPException(400, "Check the Gemini API key in Settings.")
+        settings = settings.model_copy(update={"api_key": token[1]})
     if not settings.api_key:
-        raise HTTPException(503, "Set GEMINI_API_KEY on the server to ask questions.")
+        raise HTTPException(503, "Add a key in Settings or set GEMINI_API_KEY on the server.")
     session = str(question.session_id or uuid4())
     request_id = uuid4().hex
 

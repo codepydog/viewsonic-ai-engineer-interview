@@ -3,6 +3,7 @@ import { LoaderCircle, PanelLeft, SquarePen } from 'lucide-react'
 import { ask, errorText, listSessions, loadSession } from './api'
 import ChatMessage from './components/ChatMessage'
 import Composer from './components/Composer'
+import ModelSettings from './components/ModelSettings'
 import Sidebar, { Brand } from './components/Sidebar'
 import Welcome from './components/Welcome'
 import type { Message, Session } from './types'
@@ -16,6 +17,8 @@ export default function App() {
   const [error, setError] = useState('')
   const [historyError, setHistoryError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [apiKey, setApiKey] = useState('')
   const input = useRef<HTMLTextAreaElement>(null)
   const drawer = useRef<HTMLDialogElement>(null)
   const thread = useRef<HTMLDivElement>(null)
@@ -57,16 +60,25 @@ export default function App() {
     }
   }
 
+  function openSettings() {
+    drawer.current?.close()
+    setSettingsOpen(true)
+  }
+
   async function submit(text: string) {
     const question = text.trim()
     if (!question || busy) return
 
     setError('')
     setDraft('')
+    if (/^\/model(?:\s|$)/i.test(question)) {
+      openSettings()
+      return
+    }
     setStatus('Checking documents…')
     setMessages([...messages, { role: 'user', content: question, sources: [] }])
     try {
-      const result = await ask(question, sessionId, setStatus)
+      const result = await ask(question, sessionId, setStatus, apiKey)
       setMessages((current) => [...current, {
         role: 'assistant', content: result.content, sources: result.sources,
       }])
@@ -83,7 +95,7 @@ export default function App() {
 
   const sidebar = {
     sessions, selected: sessionId, disabled: busy, error: historyError,
-    onRetry: refreshHistory, onSelect: selectSession,
+    onRetry: refreshHistory, onSelect: selectSession, onSettings: openSettings,
   }
 
   const composer = (
@@ -95,6 +107,18 @@ export default function App() {
 
   return (
     <div className="flex h-dvh">
+      {settingsOpen && (
+        <ModelSettings
+          hasKey={!!apiKey}
+          onClose={() => setSettingsOpen(false)}
+          onSave={(key) => {
+            setApiKey(key)
+            setSettingsOpen(false)
+            setError('')
+            input.current?.focus()
+          }}
+        />
+      )}
       <div className="hidden w-64 shrink-0 border-r border-line md:block">
         <Sidebar {...sidebar} />
       </div>

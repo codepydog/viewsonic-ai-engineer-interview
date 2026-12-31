@@ -1,4 +1,4 @@
-import { CircleHelp, MessageSquare, Plus, X } from 'lucide-react'
+import { CircleHelp, MessageSquare, Plus, Settings, X } from 'lucide-react'
 import type { Session } from '../types'
 
 interface SidebarProps {
@@ -8,6 +8,7 @@ interface SidebarProps {
   error: string
   onSelect: (id: string | null) => void
   onRetry: () => void
+  onSettings: () => void
   onClose?: () => void
 }
 
@@ -23,7 +24,7 @@ export function Brand() {
   )
 }
 
-export default function Sidebar({ sessions, selected, disabled, error, onSelect, onRetry, onClose }: SidebarProps) {
+export default function Sidebar({ sessions, selected, disabled, error, onSelect, onRetry, onSettings, onClose }: SidebarProps) {
   return (
     <aside className="flex h-full flex-col gap-6 bg-surface px-4 py-6 text-sm">
       <div className="flex items-center justify-between px-1.5">
@@ -61,15 +62,25 @@ export default function Sidebar({ sessions, selected, disabled, error, onSelect,
           </button>
         ))}
       </nav>
-      <details className="mx-1.5 border-t border-line pt-4 text-muted">
-        <summary className="flex items-center gap-2 text-[13px] font-medium hover:text-ink">
-          <CircleHelp size={16} /> About this guide
-        </summary>
-        <p className="mt-3 text-[13px] leading-5">
-          This assistant searches local ViewSonic documents. Check the quoted passages and official links
-          before acting on an answer.
-        </p>
-      </details>
+      <div className="border-t border-line pt-2 text-[13px] font-medium text-muted">
+        <details>
+          <summary className="flex items-center gap-2.5 rounded-lg px-2 py-2.5 hover:bg-black/4 hover:text-ink">
+            <CircleHelp size={16} /> About this guide
+          </summary>
+          <p className="px-2 pb-2 font-normal leading-5">
+            This assistant searches local ViewSonic documents. Check the quoted passages and official links
+            before acting on an answer.
+          </p>
+        </details>
+        <button
+          className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 hover:bg-black/4 hover:text-ink"
+          onClick={onSettings}
+          aria-haspopup="dialog"
+        >
+          <Settings size={16} /> Settings
+          <kbd aria-hidden="true" className="ml-auto rounded border border-line bg-white px-1.5 py-0.5 text-[11px] font-normal">/model</kbd>
+        </button>
+      </div>
     </aside>
   )
 }

@@ -1,5 +1,6 @@
 import asyncio
 import json
+from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
@@ -56,6 +57,48 @@ class TestConversation:
             assert len(history) == 4
             assert history[-1]["sources"] == messages[-1]["sources"]
         assert generate.await_count == 3
+
+
+class TestModelSettings:
+    @pytest.mark.parametrize("server_key", ["", "server-demo-key"])
+    def test_tab_key_is_request_scoped(self, client, settings, monkeypatch, server_key):
+        settings.api_key = server_key
+        tab_key = "temporary-demo-key"
+        model = Mock(wraps=agent._Gemini)
+        monkeypatch.setattr(agent, "_Gemini", model)
+        simulate(monkeypatch, reply("clarify_model"), reply("clarify_model"))
+        response = client.post(
+            "/api/ask", json={"question": SETUP}, headers={"Authorization": f"Bearer {tab_key}"}
+        )
+        answer = json.loads(response.text.splitlines()[-1])
+        assert answer["type"] == "answer"
+        assert model.call_args.kwargs["api_key"] == tab_key
+        assert tab_key not in response.text
+        history = client.get("/api/sessions/" + answer["session_id"])
+        assert history.status_code == 200
+        assert tab_key not in history.text
+        assert tab_key.encode() not in settings.chat_db.read_bytes()
+        assert client.get("/api/health").json() == {
+            "model": settings.model,
+            "documents": 1,
+            "configured": bool(server_key),
+        }
+
+        if server_key:
+            assert ask(client, SETUP)[-1]["type"] == "answer"
+            assert model.call_args.kwargs["api_key"] == server_key
+        else:
+            assert client.post("/api/ask", json={"question": SETUP}).status_code == 503
+            model.assert_called_once()
+
+    def test_invalid_override_does_not_use_server_key(self, client, monkeypatch):
+        generate = simulate(monkeypatch)
+        response = client.post(
+            "/api/ask", json={"question": SETUP}, headers={"Authorization": "Bearer bad key"}
+        )
+        assert response.status_code == 400
+        assert "bad key" not in response.text
+        generate.assert_not_awaited()
 
 
 class TestFailures:

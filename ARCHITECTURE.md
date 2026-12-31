@@ -16,6 +16,8 @@ To help users find and verify answers in one place, the system pairs a web inter
 
 FastAPI serves the React interface and streams progress while Agno calls Gemini. The backend looks up each citation in `documents.db` and reads the quoted lines from disk. It sends the final answer only after checking the references. Agno saves conversation history separately in `chat.db` and includes up to three recent turns. Both databases are local SQLite files.
 
+The backend reads `GEMINI_API_KEY` by default. For local testing, the browser can keep a temporary key in tab memory and send it in the authorization header of each question. The backend applies the override to that request only. The key stays out of the prompt and chat history.
+
 # 3. Design Decisions
 
 ## 3.1 Retrieval Method

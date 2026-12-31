@@ -17,10 +17,17 @@ export async function loadSession(id: string): Promise<{ id: string; messages: M
   return (await request('sessions/' + encodeURIComponent(id))).json()
 }
 
-export async function ask(question: string, sessionId: string | null, onStatus: (message: string) => void) {
+export async function getModelInfo(): Promise<{ model: string; configured: boolean }> {
+  return (await request('health', { cache: 'no-store' })).json()
+}
+
+export async function ask(question: string, sessionId: string | null, onStatus: (message: string) => void, apiKey: string) {
+  const headers = new Headers({ 'Content-Type': 'application/json' })
+  if (apiKey) headers.set('Authorization', 'Bearer ' + apiKey)
   const response = await request('ask', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
+    redirect: 'error',
     body: JSON.stringify({ question, session_id: sessionId }),
   })
 

@@ -16,6 +16,8 @@ docker compose up
 
 Open [localhost:8000](http://localhost:8000). The first build installs the dependencies and compiles the UI. The application mounts `documents/` read-only and rebuilds its SQLite catalog at startup. To use another local collection set `DOCUMENTS_DIR` in `.env` to its directory. Check [API health](http://localhost:8000/api/health) for the document count and key configuration. Restart after a document update. Run `docker compose up --build` after changing code.
 
+For a temporary key, open **Settings → Model** at the bottom of the sidebar or type `/model` in chat. Paste a Gemini API key and select **Save**. It takes precedence for questions in this tab. **Clear key** or refresh to return to the server setting. The server key is never displayed.
+
 ## Try these questions
 
 These questions were tested against the [VP2768A](https://www.energystar.gov/productfinder/product/certified-displays/details/4511323), [VG2456](https://www.energystar.gov/productfinder/product/certified-displays/details/2349786) and [VG2456a](https://www.energystar.gov/productfinder/product/certified-displays/details/2378336) records. Results depend on the local collection.
