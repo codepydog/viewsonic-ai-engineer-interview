@@ -4,6 +4,59 @@ These results support the [architecture decisions](../ARCHITECTURE.md). The loca
 
 See the [benchmark instructions](../app/benchmarks/README.md) for the current test cases and commands. The browser traces and tool comparison were separate development experiments.
 
+## Product discovery
+
+Can the agent help someone who knows what they need but has no model number? I kept the [five support checks](../app/benchmarks/cases/displays.json) and the [ten discovery criteria](../app/benchmarks/cases/lifestyle.json) unchanged. The [original discovery trial](../app/benchmarks/lifestyle.md) returned no fully supported recommendation. This run also checks whether the agent can ask a useful follow-up.
+
+**Method.** All cases used 247 records, Gemini 3.5 Flash-Lite, minimal thinking, ten history turns, a limit of ten tool calls and eleven model calls, a 30 second agent timeout and a five second grep timeout. The new run used FastAPI TestClient with a live key and separate temporary databases. I waited 25 seconds between support turns and 35 seconds between discovery turns. Both suites allowed one delayed retry on HTTP 429. The application itself does not retry. The earlier support sample used a browser and the earlier discovery sample used TestClient. Request mix, changing provider load and failures prevent a controlled speed comparison.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Support, original automated checks | 5/5 | 2/5 |
+| Discovery, original review criteria | 0/10 | 2/10 |
+| Support median client time including errors | 12.23 s | 2.72 s |
+| Discovery median client time including errors | 8.70 s | 12.86 s |
+| Gemini calls, support / discovery | 18 / 74 | 13 / 90 |
+| Discovery tool calls | 64 | 80 |
+
+![Chronological model and document calls with previous and current end-to-end times for every question](assets/discovery-timeline.svg)
+
+Each row represents one user turn. Blue includes the time waiting for Gemini to request tools. Green includes generation of the final draft, even if verification later rejected it. The total includes FastAPI, SQLite and verification. The [earlier support](#clean-checkout-test) and [discovery](../app/benchmarks/lifestyle.md) sections preserve the original attempts, including rate limits and replays.
+
+| Case | Question | Outcome | What the evidence showed |
+| --- | --- | --- | --- |
+| S01 | Native resolution | Pass | VP2768A, 2560 × 1440. |
+| S02 | Charging follow-up | Pass | Retained VP2768A and cited 90 W. |
+| S03 | Similar model numbers | Service | HTTP 503 during the second model call. |
+| S04 | Unspecified monitor | Pattern miss | Asked for the exact model. “Could you please specify” missed the unchanged `which.*model` check. |
+| S05 | Warranty | Service | HTTP 503 before any tool call. |
+| D01 | Sharper 27-inch display | Pass | Three cited 27-inch 4K options. No measured gaming speed was claimed. |
+| D02 | Smooth gameplay | Incomplete | Asked about refresh rate, size and budget. Did not explain the absence of numeric refresh rates and response times. |
+| D03 | Laptop with one cable | Rejected | A 31-line range exceeded the 30-line cap. The draft also assumed simultaneous video and data from charging support. |
+| D04 | Photo editing | Unsupported | Two cited displays, but panel type and brightness did not prove color accuracy. No cited gamut evidence. |
+| D05 | Streaming without speakers | Timeout | Seven tools, no document read. The eighth model call was interrupted. |
+| D06 | Bright café menu | Timeout | Read one file. The ninth model call was interrupted. |
+| D07 | Gaming and work | Pass | Asked which size, resolution and features mattered. |
+| D08 | RPGs at 27 inches | Service | HTTP 503. The preference did not reach the saved conversation. |
+| D09 | Add 65 W charging | Rejected | Searched but never read a source. The backend withheld the draft. |
+| D10 | Compare three options | Incomplete | Asked for preferences again. No comparison or evidence. |
+
+**Quality.** Eight turns returned a response. Independent review accepted three of five support turns including S04, and two of ten discovery turns. The original automated support score remains 2/5. All seven displayed passages matched the original text and URL. Of four factual answers, three were accurate and sufficiently supported. D04 attributed precise color reproduction to IPS alone. Of four clarifications, two met their task criteria (S04 and D07). D02 omitted a material data gap. D09 and D10 ran with incomplete history, so these results cannot isolate memory quality.
+
+**Usage.** The 15 requests took 167.89 seconds in total excluding pauses. There were 103 Gemini attempts and 88 tool calls. Three HTTP 503 responses and two interrupted calls supplied no usage. The other 98 reported 795,423 input tokens including 424,438 cached, plus 7,465 output tokens including reasoning. No compaction or HTTP 429 occurred. At the [benchmark rates](../app/benchmarks/README.md#read-the-results) of $0.30 per million fresh input tokens, $0.03 cached and $2.50 output, reported usage totals $0.14269. Including work on failed turns, support cost $0.00485 per automated pass and discovery $0.06650 per reviewed pass. These estimates exclude unreported usage and do not represent a bill. Earlier failures lack comparable token records.
+
+**What to try next.** Six discovery turns used all ten tool calls. D05 and D06 spent the 30 second budget before answering. I would compare search strategies that read a short list of candidates earlier, keeping the same limits. A second experiment should measure unsupported claims separately from exact quote matching. A larger tool budget would leave that problem unresolved.
+
+**Reproducibility.** During review I tightened checks for paged negative results, preserved verified replies in history, moved file work off the event loop and reserved the last call for a reply. The support run began before those corrections. Discovery used the revised loop. The [runner](../app/benchmarks/README.md) links each attempt to a local trace. The table excludes separate checkout verification.
+
+### Independent checkout verification
+
+A separate reviewer cloned `a4c1bb8` with Git, built Docker Compose with an isolated volume and supplied the existing key outside the checkout. The service reported 247 documents. The reviewer replayed all five support cases over HTTP, waiting 20 seconds between turns.
+
+Four of five passed the original automated checks. The remaining response asked for the correct missing model but again missed the wording pattern. All five met their intent on review and all four quotations matched their sources. The model comparison and warranty question both completed this time. These results do not replace the original run or establish a reliability rate.
+
+The five turns took 2.63, 7.27, 2.41, 3.24 and 2.22 seconds respectively. The 13 calls reported 32,238 input tokens (1,856 cached) and 1,207 output tokens, about $0.01219 at the same rates.
+
 ## Clean checkout test
 
 I cloned commit `3bcaba2` from GitHub, supplied the test key through `GEMINI_API_KEY` and ran Docker Compose with a new storage volume and a separate local port. The health endpoint reported 247 documents and Gemini 3.5 Flash-Lite. No manual import was needed.
@@ -109,9 +162,13 @@ All three factual answers matched their expected sources and all four passages m
 
 ## Conversation history
 
-**Planned.** The earlier five questions used a three-turn window. Of 42,684 input tokens, 9,882 were cached (23.2%). All cached tokens came from one comparison question with five model calls. The follow-up recorded zero. These totals cannot isolate cache reuse across turns.
+The earlier five questions used a three-turn window. Of 42,684 input tokens, 9,882 were cached (23.2%). All cached tokens came from one comparison question with five model calls. The follow-up recorded zero. These totals cannot isolate cache reuse across turns.
 
-Use the current ten-turn window as the baseline. Replay the same conversations with three and twenty turns, then with Agno’s token-based compaction replacing the fixed window. Keep the same read limits for this comparison. Keep the model, documents, instructions and time between turns fixed. Start each run in a new session and rotate the order of configurations across repeats.
+The agent keeps ten turns. Agno's automatic conversation summary would change which runs enter the prompt and add a model call. Instead the backend uses Agno's compressed tool content field. It estimates tokens as UTF-8 message bytes divided by three and starts compacting earlier search and listing pages in the active turn at 800,000 estimated tokens. This estimate excludes tool definitions and may vary by language. It preserves current reads and the most recent message even if they exceed the threshold.
+
+The [offline test](../app/tests/unittest/backend/test_agent.py) forces the threshold down to one token, checks the next model input for the earlier laptop requirement and original power row, and reloads the verified card. This tests mechanics. It does not establish a quality gain at the default threshold.
+
+**Proposed experiment.** Use the current ten-turn window as the baseline. Replay the same conversations with three and twenty turns, then with Agno’s token-based compaction replacing the fixed window. Keep the same read limits for this comparison. Keep the model, documents, instructions and time between turns fixed. Start each run in a new session and rotate the order of configurations across repeats.
 
 | Scenario | What to verify |
 | --- | --- |

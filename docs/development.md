@@ -23,6 +23,14 @@ The server reads `GEMINI_API_KEY` from the environment or `.env` at the reposito
 
 Run `docker compose up --build` from the repository root after code changes. Chat history persists in a Docker volume. A browser cookie identifies the conversation owner. Keep the prototype on localhost.
 
+## Request traces
+
+The API returns `X-Request-ID`. Local development writes one JSON file per request under `local/traces/`. Docker writes to `/srv/data/traces` in the storage volume. To inspect a run, use `docker compose exec assistant ls /srv/data/traces` from the repository root. Keep the files private. They contain questions, conversation context, model responses, retrieved text and tool arguments. The logger screens credentials and omits hidden reasoning. Treat traces as sensitive even after redaction.
+
+The `calls` list records stage timestamps, durations and failures. Match a benchmark row to its file by `request_id`. Provider usage may be missing for failed calls. Invalid requests omit the rejected body. Console logs summarize timings.
+
+Local Python settings use `QA_TIMEOUT` (30 seconds), `QA_TOOL_LIMIT` (10), `QA_CONTEXT_BUDGET` (800,000 estimated tokens) and `QA_TRACE_DIR`. The model call limit is one more than the tool limit. The compaction threshold triggers an attempt to shrink old tool results. It is neither a tokenizer nor a hard input cap.
+
 ## Verification
 
 ```sh
@@ -38,7 +46,7 @@ npm --prefix frontend run build
 | Test directory | Coverage |
 | --- | --- |
 | `tests/unittest/backend/` | Python tests for the API, agent, documents, search and benchmark scoring |
-| `tests/unittest/frontend/` | Node tests for links to highlighted source text |
+| `tests/unittest/frontend/` | Node tests for card URLs and highlighted source links |
 | `tests/e2e/backend/` | API tests with real Gemini responses (opt-in) |
 | `tests/e2e/frontend/` | Chromium tests across the UI and API with simulated Gemini responses |
 | `tests/fixtures/` | Shared sample documents, questions and model responses |
@@ -55,7 +63,7 @@ npm --prefix frontend run build
 uv run pytest tests/e2e/frontend
 ```
 
-The browser tests start FastAPI on a temporary port with isolated SQLite files. They exercise citation navigation, follow-ups, restored history, retries and temporary keys on mobile. Gemini responses and the external source page use fixtures. No API key or local document collection is required.
+The browser tests start FastAPI on a temporary port with isolated SQLite files. They exercise citation navigation, follow-ups, restored history, mobile tables, product cards, unsafe Markdown, retries and temporary keys. Gemini responses and the external source page use fixtures. No API key or local document collection is required.
 
 For a real Gemini request, configure the key and documents, set `RUN_LIVE=1` and run `uv run pytest tests/e2e/backend -m live`. This checks the first benchmark answer and its source. See [benchmark instructions](../app/benchmarks/README.md) for the full question set, timing breakdown and cost estimates.
 

@@ -47,4 +47,14 @@ Import merges files by relative path and regenerates `../documents/INDEX.md` and
 
 ## Search limits
 
-The search tool uses GNU grep to find literal text in Markdown files, ignoring case and excluding the generated index. It returns the first matching line from up to ten files in path order. Agno Workspace reads the original lines for verification.
+The agent decides how much information to request. The generated index is excluded from the tools.
+
+| Tool | What the agent gets |
+| --- | --- |
+| `list_files` | Paths, titles and summaries, optionally restricted by folder or filename pattern. |
+| `search_content` | GNU grep finds files containing a literal phrase, ignoring case. Return file paths or matching line numbers with short excerpts and up to three neighboring lines on each side. Use `require` for additional phrases in the same file or `files` for a shortlist. |
+| `read_file` | Original numbered lines from a relative Markdown path. Choose `start_line` and `line_count` for up to 120 lines per call. |
+
+List and search default to 20 results. Follow `next_offset` until it is null to exhaust the matches. Tool responses are bounded at about 16,000 characters. Continue reading at the next line or, for a single oversized line, resume at the supplied character offset on that line. A turn may run out of tool calls before it sees every page.
+
+Only a fresh read can support a citation. The backend checks the file digest and inclusive line range, then copies the original text. An answer can cite up to four passages of at most 30 lines and 3,000 characters each. A recommendation must identify a cited file. The backend builds its card from two-column specification rows in those passages and omits a card if no suitable rows exist.

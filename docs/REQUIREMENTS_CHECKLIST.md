@@ -2,7 +2,7 @@
 
 The assignment asks for a Gemini assistant that answers questions using at least 20 public documents. It leaves the topic open. This project focuses on ViewSonic product questions.
 
-Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERGY STAR certification records for ViewSonic products.
+The checkboxes track functionality and documentation. For observed failures and answer quality, see the [live evaluation](experiments.md#product-discovery). Local testing used Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERGY STAR records.
 
 ## Working application
 
@@ -12,6 +12,16 @@ Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERG
 - [x] Generate answers with Gemini based on the documents.
 - [x] Display the original supporting passages.
 - [x] Clearly state when the documents do not contain the answer.
+
+### Additional prototype checks
+
+These extend the assignment. The [evaluation](experiments.md#product-discovery) reports the results and limitations of the live trial.
+
+- [x] Build a [separate checkout](experiments.md#independent-checkout-verification) and replay all five support cases with live Gemini.
+- [x] Exercise discovery in Traditional Chinese and multi-turn comparison in English.
+- [x] Verify pagination, context compaction and rejection of unread citations offline.
+- [x] Check Markdown, source links and restored product cards in Chromium.
+- [x] Test local traces on success, timeout and service errors without real credentials.
 
 ## Configuration and launch
 

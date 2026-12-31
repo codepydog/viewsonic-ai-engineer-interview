@@ -2,9 +2,9 @@
 
 ## Product support and discovery
 
-The [comparison and timeline](../../docs/experiments.md#product-discovery) cover all 15 prompts. The [support cases](cases/displays.json) use automated answer and source checks. The [discovery cases](cases/lifestyle.json) use individual review criteria. A question can be well phrased and still miss a required limitation.
+The [comparison and timeline](../../docs/experiments.md#product-discovery) cover all 15 prompts. The [support cases](cases/displays.json) use automated answer and source checks. The [discovery cases](cases/lifestyle.json) use individual review criteria. The new run passed 2/5 automated checks and 2/10 discovery criteria. A separate [clean checkout](../../docs/experiments.md#independent-checkout-verification) passed 4/5 automated support checks. Both runs asked for the correct missing model in different words than the pattern expected.
 
-## Live browser results
+## Original live browser baseline
 
 **5 of 5 responses matched expectations. All 4 citations matched the source URLs and original passages.** This [Docker and Chromium run](../../docs/experiments.md#clean-checkout-test) used Gemini 3.5 Flash-Lite at commit `3bcaba2`. These five examples do not establish overall accuracy.
 

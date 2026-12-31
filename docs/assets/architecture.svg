@@ -30,8 +30,8 @@
 <text x="690" y="478" font-size="21" font-weight="400" fill="#c2cfe1">answer + sources</text>
 <path d="M1084 410H1270" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
 <path d="M1270 450H1084" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
-<text x="1177" y="398" font-size="21" font-weight="400" fill="#c2cfe1">call</text>
-<text x="1177" y="478" font-size="21" font-weight="400" fill="#c2cfe1">documents</text>
+<text x="1177" y="398" font-size="21" font-weight="400" fill="#c2cfe1">list / find / read</text>
+<text x="1177" y="478" font-size="21" font-weight="400" fill="#c2cfe1">pages + lines</text>
 <path d="M885 487V672" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
 <path d="M1045 672V487" fill="none" stroke="#bbc8d9" stroke-width="2.2" marker-end="url(#architecture-tip)"/>
 <text x="803" y="591" font-size="21" font-weight="400" fill="#c2cfe1">question +</text>
@@ -42,7 +42,7 @@
 <rect x="45" y="120" width="270" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
 <rect x="55" y="129" width="270" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
 <text x="190" y="170" font-size="25" font-weight="600" fill="#f5f7fc">Documents</text>
-<text x="190" y="200" font-size="21" font-weight="400" fill="#c2cfe1">(ViewSonic Website)</text>
+<text x="190" y="200" font-size="21" font-weight="400" fill="#c2cfe1">(ENERGY STAR)</text>
 <rect x="492" y="129" width="236" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
 <text x="610" y="170" font-size="25" font-weight="600" fill="#f5f7fc">Data Ingestion</text>
 <text x="610" y="200" font-size="21" font-weight="400" fill="#c2cfe1">Pipeline</text>
@@ -57,9 +57,11 @@
 <rect x="40" y="382" width="130" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
 <text x="105" y="438" font-size="25" font-weight="600" fill="#f5f7fc">User</text>
 <rect x="418" y="382" width="158" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
-<text x="497" y="438" font-size="25" font-weight="600" fill="#f5f7fc">Web UI</text>
+<text x="497" y="421" font-size="25" font-weight="600" fill="#f5f7fc">Web UI</text>
+<text x="497" y="454" font-size="18" fill="#c2cfe1">Text + cards</text>
 <rect x="854" y="382" width="222" height="96" rx="11" fill="#172a47" stroke="#709fff" stroke-width="3"/>
-<text x="965" y="438" font-size="25" font-weight="600" fill="#f5f7fc">Agent</text>
+<text x="965" y="421" font-size="25" font-weight="600" fill="#f5f7fc">Agent</text>
+<text x="965" y="454" font-size="19" fill="#c2cfe1">Verify citations</text>
 <rect x="1278" y="382" width="212" height="96" rx="11" fill="#191f29" stroke="#8291a6" stroke-width="2"/>
 <text x="1384" y="438" font-size="25" font-weight="600" fill="#f5f7fc">Search Tool</text>
 <rect x="854" y="680" width="222" height="96" rx="11" fill="#172a47" stroke="#709fff" stroke-width="3"/>
