@@ -39,7 +39,8 @@ npm --prefix frontend run build
 | --- | --- |
 | `tests/unittest/backend/` | Python tests for the API, agent, documents, search and benchmark scoring |
 | `tests/unittest/frontend/` | Node tests for links to highlighted source text |
-| `tests/e2e/` | Browser tests across the UI and API |
+| `tests/e2e/backend/` | API tests with real Gemini responses (opt-in) |
+| `tests/e2e/frontend/` | Chromium tests across the UI and API with simulated Gemini responses |
 | `tests/fixtures/` | Shared sample documents, questions and model responses |
 
 `uv run pytest` runs backend unit tests by default. GitHub Actions runs both unit suites and offline browser tests on pushes and pull requests without a Gemini key.
@@ -51,11 +52,11 @@ Install Chromium once and build the UI before running the tests.
 ```sh
 uv run playwright install chromium --only-shell
 npm --prefix frontend run build
-uv run pytest tests/e2e
+uv run pytest tests/e2e/frontend
 ```
 
 The browser tests start FastAPI on a temporary port with isolated SQLite files. They exercise citation navigation, follow-ups, restored history, retries and temporary keys on mobile. Gemini responses and the external source page use fixtures. No API key or local document collection is required.
 
-For a real Gemini request, configure the key and documents, set `RUN_LIVE=1` and run `uv run pytest tests/e2e -m live`. This checks the first benchmark answer and its source. See [benchmark instructions](../app/benchmarks/README.md) for the full question set, timing breakdown and cost estimates.
+For a real Gemini request, configure the key and documents, set `RUN_LIVE=1` and run `uv run pytest tests/e2e/backend -m live`. This checks the first benchmark answer and its source. See [benchmark instructions](../app/benchmarks/README.md) for the full question set, timing breakdown and cost estimates.
 
 Gemini receives the question, recent history and retrieved content. Complex questions can use several calls. Check that each quoted passage applies to the requested model and region.
