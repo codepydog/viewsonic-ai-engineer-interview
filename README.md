@@ -4,7 +4,7 @@ This assistant answers questions about ViewSonic products, cites the original pa
 
 ## Quick start
 
-The demo uses 247 display records. On a fresh checkout, [prepare the documents](docs/documents.md) first. The `documents/` folder is excluded from Git.
+The demo uses 247 display records. This checkout excludes `documents/`. [Prepare the document collection](docs/documents.md) before starting. Without it, the web page can open but questions will fail.
 
 Copy `.env.example` to `.env`, set `GEMINI_API_KEY` with your [Gemini API key](https://aistudio.google.com/apikey), then run the following command.
 
@@ -12,7 +12,7 @@ Copy `.env.example` to `.env`, set `GEMINI_API_KEY` with your [Gemini API key](h
 docker compose up
 ```
 
-Open [localhost:8000](http://localhost:8000). For a temporary key, open **Settings → Model** or type `/model`, paste your key and select **Save**. Refresh to clear it.
+Check [API health](http://localhost:8000/api/health) for the document count, then open [localhost:8000](http://localhost:8000). For a temporary key, open **Settings → Model** or type `/model`, paste your key and select **Save**. Refresh to clear it.
 
 ## Try it
 
@@ -23,7 +23,7 @@ Open [localhost:8000](http://localhost:8000). For a temporary key, open **Settin
 
 ## Architecture
 
-![The web interface sends questions to a local agent that uses Gemini, SQLite and a document search tool.](docs/assets/architecture.png)
+![The local agent searches manually imported files, uses separate SQLite databases for the catalog and chat history, and calls Gemini.](docs/assets/architecture.png)
 
 Gemini guides the agent’s search through local files. SQLite stores the document catalog and chat history. Before showing an answer, the backend checks each citation and extracts the original text from the file.
 

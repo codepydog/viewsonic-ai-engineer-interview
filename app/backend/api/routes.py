@@ -104,12 +104,25 @@ async def ask(question: Question, request: Request) -> StreamingResponse:
             return
         active.add(session)
         queue: asyncio.Queue[str | None] = asyncio.Queue()
+        trace = agent.CallTrace()
+
+        def log_failure(code: str) -> None:
+            log.warning(
+                json.dumps(
+                    {
+                        "request_id": request_id,
+                        "error": code,
+                        "total_ms": round((perf_counter() - start) * 1000, 1),
+                        "calls": trace.snapshot(),
+                    }
+                )
+            )
 
         async def run() -> agent.Answer:
             try:
                 async with asyncio.timeout(settings.timeout):
                     return await agent.ask(
-                        question.question, session, user, settings, queue.put_nowait
+                        question.question, session, user, settings, queue.put_nowait, trace
                     )
             finally:
                 queue.put_nowait(None)
@@ -126,7 +139,11 @@ async def ask(question: Question, request: Request) -> StreamingResponse:
                 "request_ms": processing_ms,
                 "total_ms": (perf_counter() - start) * 1000,
             }
-            log.info(json.dumps({"request_id": request_id, "metrics": metrics}))
+            log.info(
+                json.dumps(
+                    {"request_id": request_id, "metrics": metrics, "calls": trace.snapshot()}
+                )
+            )
             yield event(
                 "answer",
                 session_id=session,
@@ -135,13 +152,13 @@ async def ask(question: Question, request: Request) -> StreamingResponse:
                 metrics=metrics,
             )
         except agent.AgentError as exc:
-            log.warning(json.dumps({"request_id": request_id, "error": exc.code}))
+            log_failure(exc.code)
             yield event("error", code=exc.code, message=exc.message)
         except TimeoutError:
-            log.warning(json.dumps({"request_id": request_id, "error": "timeout"}))
+            log_failure("timeout")
             yield event("error", code="timeout", message="The request timed out. Please try again.")
         except sqlite3.Error, OSError:
-            log.warning(json.dumps({"request_id": request_id, "error": "database"}))
+            log_failure("database")
             yield event(
                 "error", code="database", message="Local storage is unavailable. Please retry."
             )

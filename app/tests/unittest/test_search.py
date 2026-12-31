@@ -22,7 +22,9 @@ class TestWorkspace:
         )
         asyncio.run(ask("Which HDMI port?", "a", "user", settings, lambda _: None))
         last = generate.await_args.kwargs["contents"][-1].parts[0].function_response
-        hits = json.loads(last.response["result"])["files"]
+        result = json.loads(last.response["result"])
+        assert result["matches_found"] == 16 and result["truncated"]
+        hits = result["files"]
         assert [hit["file"] for hit in hits] == sorted(f"manuals/{i}.md" for i in range(15))[:10]
 
     def test_reading_large_document_requires_explicit_ranges(self, settings, monkeypatch):

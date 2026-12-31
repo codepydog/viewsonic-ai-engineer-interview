@@ -12,6 +12,7 @@ summary: Setup and power for the EX100.
 Press the input button to select HDMI.
 Connect power before turning on the display.
 | Native Resolution (pixels) | 2560 x 1440 |
+| USB-C power delivery | 65 W |
 """
 
 SOURCE_PAGE = """

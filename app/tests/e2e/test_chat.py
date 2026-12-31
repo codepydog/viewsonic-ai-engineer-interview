@@ -2,7 +2,7 @@ from google.genai.errors import ClientError
 from playwright.sync_api import Page, expect
 
 from tests.fixtures.documents import SOURCE_PAGE
-from tests.fixtures.questions import RESOLUTION, WARRANTY
+from tests.fixtures.questions import POWER, RESOLUTION, WARRANTY
 from tests.fixtures.responses import reply, tool
 
 
@@ -21,6 +21,12 @@ class TestChat:
                 "answer",
                 "The resolution is 2560 x 1440.",
                 [{"path": path, "start_line": 14, "end_line": 14}],
+            ),
+            tool("read_file", path=path),
+            reply(
+                "answer",
+                "The maximum USB-C power delivery is 65 W.",
+                [{"path": path, "start_line": 15, "end_line": 15}],
             ),
             tool("search_content", query="warranty"),
             reply("not_found"),
@@ -43,17 +49,23 @@ class TestChat:
         expect(source.get_by_text("2560 x 1440")).to_be_in_viewport()
         source.close()
 
+        submit(page, POWER)
+        expect(quote.last).to_have_text("| USB-C power delivery | 65 W |")
+        page.get_by_role("button", name="New chat").click()
+        expect(quote).to_have_count(0)
         submit(page, WARRANTY)
         missing = page.get_by_text("couldn't find", exact=False)
         expect(missing).to_be_visible()
         expect(page.locator("article").last.locator("blockquote")).to_have_count(0)
-        page.get_by_role("button", name="New chat").click()
-        expect(quote).to_have_count(0)
         page.reload()
         page.get_by_role("button", name=RESOLUTION).click()
-        expect(quote).to_be_visible()
+        expect(quote).to_have_count(2)
+        expect(quote.last).to_contain_text("65 W")
+        expect(missing).to_have_count(0)
+        page.get_by_role("button", name=WARRANTY).click()
         expect(missing).to_be_visible()
-        assert gemini.await_count == 4
+        expect(quote).to_have_count(0)
+        assert gemini.await_count == 6
 
     def test_rate_limit_preserves_draft_and_allows_manual_retry(self, page, gemini):
         gemini.side_effect = [

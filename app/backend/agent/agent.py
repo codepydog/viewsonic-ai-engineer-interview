@@ -83,10 +83,45 @@ def _elapsed(start: float) -> float:
     return (perf_counter() - start) * 1000
 
 
+class CallTrace:
+    """Keep per-call timings even if the turn ends before Agno returns an answer."""
+
+    def __init__(self) -> None:
+        self.calls: list[dict[str, Any]] = []
+
+    @contextmanager
+    def measure(self, name: str) -> Iterator[dict[str, Any]]:
+        call: dict[str, Any] = {"name": name, "start": perf_counter(), "state": "running"}
+        self.calls.append(call)
+        try:
+            yield call
+            if call["state"] == "running":
+                call["state"] = "completed"
+        except asyncio.CancelledError:
+            call["state"] = "cancelled"
+            raise
+        except Exception:
+            call["state"] = "failed"
+            raise
+        finally:
+            call["ms"] = _elapsed(call["start"])
+
+    def snapshot(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "name": c["name"],
+                "state": c["state"],
+                "ms": round(c.get("ms", _elapsed(c["start"])), 1),
+            }
+            for c in self.calls
+        ]
+
+
 class _Gemini(Gemini):
     """Record provider timings and errors before Agno converts them to run status."""
 
     metrics: dict[str, float]
+    trace: CallTrace
     max_calls: int
     failure: str | None = None
 
@@ -97,7 +132,8 @@ class _Gemini(Gemini):
         self.metrics["model_calls"] += 1
         start = perf_counter()
         try:
-            response = await super().ainvoke(*args, **kwargs)
+            with self.trace.measure("gemini"):
+                response = await super().ainvoke(*args, **kwargs)
         except ModelProviderError as exc:
             self.failure = {
                 400: "configuration",
@@ -125,7 +161,8 @@ class _Gemini(Gemini):
 
 
 class _Turn:
-    def __init__(self, settings: Settings, status: Callable[[str], None]):
+    def __init__(self, settings: Settings, status: Callable[[str], None], trace: CallTrace):
+        self.trace = trace
         self.settings = settings
         self.status = status
         self.metrics: dict[str, float] = defaultdict(float, tool_calls=0, read_ms=0, search_ms=0)
@@ -139,28 +176,43 @@ class _Turn:
         reading = function_name == "read_file"
         self.metrics["tool_calls"] += 1
         self.status("Reading the document…" if reading else "Searching documents…")
+        with self.trace.measure(function_name) as call:
+            return await self._run_tool(function_name, function_call, args, call)
+
+    async def _run_tool(
+        self,
+        function_name: str,
+        function_call: Callable[..., Awaitable[str]],
+        args: dict[str, Any],
+        call: dict[str, Any],
+    ) -> str:
+        reading = function_name == "read_file"
         if reading:
             path = args.get("path", "")
             first = max(1, int(args.get("start_line") or 1))
             last = max(first, int(args.get("end_line") or first + 119))
             if not path.endswith(".md"):
+                call["state"] = "failed"
                 self.failure = "search"
                 return "Choose a Markdown file from list_files."
             args["encoding"] = "utf-8"
             args["start_line"] = first
             args["end_line"] = min(last, first + 119)
         elif function_name == "list_files" and ".." in (args.get("pattern") or ""):
+            call["state"] = "failed"
             self.failure = "search"
             return "Use a filename pattern inside the document folder."
         start = perf_counter()
         result = await function_call(**args)
         self.metrics["read_ms" if reading else "search_ms"] += _elapsed(start)
         if result.startswith("Error"):
+            call["state"] = "failed"
             self.failure = "search"
             return "Unable to access that document or directory. Check its name with list_files."
         if function_name == "list_files":
             result = json.dumps([entry["path"] for entry in json.loads(result)["files"]])
         if len(result) > 16000:
+            call["state"] = "failed"
             self.failure = "budget"
             return "The result is too long. Request a smaller line range or narrow the search."
         if function_name == "search_content" or (reading and result):
@@ -233,11 +285,12 @@ async def ask(
     user_id: str,
     settings: Settings,
     status: Callable[[str], None],
+    trace: CallTrace | None = None,
 ) -> Answer:
     if not settings.api_key:
         raise AgentError("configuration")
     start = perf_counter()
-    turn = _Turn(settings, status)
+    turn = _Turn(settings, status, trace or CallTrace())
     model = _Gemini(
         id=settings.model,
         api_key=settings.api_key,
@@ -248,6 +301,7 @@ async def ask(
         client_params={"http_options": {"retry_options": {"attempts": 1}}},
     )
     model.metrics = turn.metrics
+    model.trace = turn.trace
     model.max_calls = settings.tool_limit + 1
     workspace = Workspace(root=settings.documents, allowed=["list", "read"], confirm=[])
     preflight = perf_counter()

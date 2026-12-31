@@ -18,17 +18,18 @@ Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERG
 - [x] Read GEMINI_API_KEY from the environment, include .env.example and never commit a real key.
 - [x] Run everything except Gemini locally, without additional accounts or keys.
 - [x] Start the local application with Docker Compose and the prepared documents. Verify a follow-up and both citations after reloading the browser.
-- [ ] Verify startup from a fresh checkout with a bundled document collection and a reviewer-supplied key.
+- [ ] Include at least 20 public documents cleared for redistribution.
+- [ ] Verify a fresh checkout with a reviewer-supplied key. Run `docker compose up` and check the sample questions and citations.
 
 ## System design questions
 
-Check each item after the current version of the corresponding section in [ARCHITECTURE.md](../ARCHITECTURE.md) has been reviewed and approved.
+Reviewed against [ARCHITECTURE.md](../ARCHITECTURE.md) and the local implementation. The AWS deployment and 100× load test are proposals.
 
-- [ ] **Diagram**. How does data flow between the web page, backend, database and Gemini?
-- [ ] **Decisions**. Why choose this database, model, framework and retrieval method? What does each choice gain, and why reject two alternatives for each?
-- [ ] **Failure cases**. How does the system handle slow, unavailable or rate-limited Gemini, database outages and invalid input? Which production failures are most likely, and how can they be prevented?
-- [ ] **Latency**. How much time did each stage of a measured request take? What would reduce the delay?
-- [ ] **Scale**. What breaks first at 100 times the load? What would change, and how would the system run on AWS?
+- [x] **Diagram**. How does data flow between the web page, backend, database and Gemini?
+- [x] **Decisions**. Why choose this database, model, framework and retrieval method? What does each choice gain, and why reject two alternatives for each?
+- [x] **Failure cases**. How does the system handle slow, unavailable or rate-limited Gemini, database outages and invalid input? Which production failures are most likely, and how can they be prevented?
+- [x] **Latency**. How much time did each stage of a measured request take? What would reduce the delay?
+- [x] **Scale**. What breaks first at 100 times the load? What would change, and how would the system run on AWS?
 
 ## [README.md](../README.md)
 

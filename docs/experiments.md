@@ -18,7 +18,19 @@ A literal search for `VP2768A` also returns the `VP2768a-4K` record. I tested wh
 
 The first run used four file listings or searches before reading the document. Both later runs went directly to the file. The repeated call count and token savings explain why I kept this optimization. Three runs on one question cannot establish a typical speedup.
 
+## Citation check
+
+I asked the local catalog for the VG2456 and got only the VG2456 record (45 W). I then simulated a read of the VG2456a power specification (90 W) and passed a draft attributing 90 W to the VG2456 to the [citation verifier](../app/backend/agent/agent.py). It accepted the draft because the cited line was genuine and marked as read. This offline test isolates the verifier. It does not measure how often Gemini confuses the two models.
+
 ## Request latency
+
+See [all recorded request times](#all-recorded-request-times) for the stage totals and end-to-end results.
+
+![Browser latency for the same question across three runs](assets/request-latency.png)
+
+Requests 11 and 22 both read the matching file directly. The final Gemini call took 0.91 seconds in one run and 6.43 seconds in the other. That explains most of the difference in total time despite the same number of calls.
+
+Tool decisions include all Gemini calls before the final reply. These calls can interpret the question, review results and select tools. The timers measure each API round trip and cannot isolate those internal steps. Search and read measure the local tools separately. Other time includes preparation, SQLite, citation checks and remaining backend and client time.
 
 The following breakdown covers the run that took 2.58 seconds. The agent read the file directly, so this trace cannot measure the effect of changing the keyword search tool.
 
@@ -83,15 +95,18 @@ All three factual answers matched their expected sources and all four passages m
 
 **Planned.** The earlier five questions used a three-turn window. Of 42,684 input tokens, 9,882 were cached (23.2%). All cached tokens came from one comparison question with five model calls. The follow-up recorded zero. These totals cannot isolate cache reuse across turns.
 
-Replay the same conversations with history windows of 3, 10 and 20 turns. Keep the model, documents, instructions and time between turns fixed. Start each run in a new session and rotate the order of configurations across repeats.
+Use the current ten-turn window as the baseline. Replay the same conversations with three and twenty turns, then with Agno’s token-based compaction replacing the fixed window. Keep the same read limits for this comparison. Keep the model, documents, instructions and time between turns fixed. Start each run in a new session and rotate the order of configurations across repeats.
 
 | Scenario | What to verify |
 | --- | --- |
 | Ask about charging power after 2, 5 or 12 intervening turns | The answer cites the original model or asks for clarification when the model is no longer clear. |
 | Switch from VG2456 to VG2456a, then ask about power | The answer uses the latest model and its source. |
 | Introduce unrelated questions before a follow-up | Older details do not override the current question. |
+| Cross the compaction threshold during a long session | Verify that compaction ran, that the correct model survives and that the answer cites freshly read lines from the original file. |
 
-Record input and cached tokens for each model call. Report the first call of each turn separately from later tool calls. Compare correct answers with valid citations, unnecessary clarifications, p95 latency and total cost per resolved question. Prefer the shortest window that preserves follow-up quality at an acceptable cost and latency.
+Separately, compare the current 120-line and 16,000-character limits with larger bounded reads under both history policies. Use long manuals and a single oversized result. Reserve tokens for the next tool result and answer. Check that the agent can narrow a read without losing the evidence or exceeding the turn deadline.
+
+Record input and cached tokens for each model call. Report the first call of each turn separately from later tool calls. Compare correct answers with valid citations, unnecessary clarifications, p95 latency and total cost per resolved question. Include summarization calls, cache usage and retries in cost and timing. Track overflow errors and how often a read exceeds its limit. Adopt the hybrid policy only if it preserves citation accuracy and improves follow-ups or reduces unnecessary calls at acceptable cost and latency.
 
 ## Rate limits
 
@@ -113,3 +128,73 @@ The paced run used 16 model calls for five turns. At that mix, 15 requests per m
 | [Gemini 3.1 Flash-Lite](https://artificialanalysis.ai/models/gemini-3-1-flash-lite) | Low cost for simple tasks | $0.25 | $1.50 | 337 |
 
 The table records [Google’s standard API prices](https://ai.google.dev/gemini-api/docs/pricing) as of December 31, 2026. Output includes thinking tokens. Model links point to external Artificial Analysis measurements. Generation speed depends on the test settings and excludes the time this application spends on other calls and tools.
+
+## All recorded request times
+
+The saved live runs contain 22 client timings. Seventeen completed turns include stage totals. Five errors have only client timings. Two other Helium attempts appear in logs (one timeout and one 503) without comparable client timings, so they are excluded. No complete per-call timeline survives for these runs.
+
+IDs follow report save order and question order within each report. Request 01 used Helium. The rest used Gemini 3.5 Flash-Lite. Only 10, 11 and 22 ran in a browser. FastAPI TestClient measured the in-process API with real Gemini calls. Each bar starts at zero and groups repeated operations by activity. The segments show cumulative time, so their positions do not indicate when individual calls started.
+
+![Original user prompts, stage durations and end-to-end time for 22 requests](assets/request-timeline.png)
+
+### Stage breakdown
+
+All times below are in milliseconds. Earlier Gemini calls exclude the final call. Other backend and client overhead are residuals. A blank cell means the timing was unavailable. Zero means no recorded time. Totals use unrounded values.
+
+| ID | Prep | SQLite | Earlier Gemini | Search | Read | Final Gemini | Citation | Other backend | Client overhead | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 01 |  |  |  |  |  |  |  |  |  | 30151.0 |
+| 02 | 3.5 | 12.5 | 6502.7 | 389.5 | 1.7 | 2544.6 | 1.5 | 149.4 | 5.2 | 9610.4 |
+| 03 | 3.6 | 16.4 | 11743.1 | 343.9 | 2.7 | 3393.8 | 1.7 | 171.8 | 4.8 | 15681.7 |
+| 04 | 36.5 | 36.4 | 13134.9 | 474.7 | 1.3 | 1017.2 | 1.3 | 37.3 | 2.4 | 14742.0 |
+| 05 | 1.5 | 33.4 | 10575.3 | 231.8 | 3.5 | 1277.2 | 3.3 | 35.8 | 2.7 | 12164.6 |
+| 06 |  |  |  |  |  |  |  |  |  | 130.6 |
+| 07 |  |  |  |  |  |  |  |  |  | 137.3 |
+| 08 | 3.7 | 12.9 | 926.5 | 108.3 | 0.0 | 3828.6 | 0.0 | 154.7 | 4.7 | 5039.3 |
+| 09 | 1.2 | 32.8 | 5904.5 | 378.2 | 0.0 | 833.1 | 0.0 | 30.7 | 2.9 | 7183.4 |
+| 10 | 3.4 | 4.0 | 12915.2 | 3410.7 | 6.1 | 838.6 | 5.0 | 254.1 | 13.6 | 17450.6 |
+| 11 | 5.0 | 18.5 | 1400.4 | 0.0 | 11.7 | 905.9 | 4.1 | 219.4 | 12.4 | 2577.4 |
+| 12 | 3.2 | 13.4 | 784.9 | 0.0 | 4.3 | 914.5 | 1.7 | 133.2 | 4.0 | 1859.2 |
+| 13 | 37.9 | 39.4 | 10928.3 | 521.8 | 2.7 | 1863.4 | 1.3 | 31.8 | 2.3 | 13429.2 |
+| 14 | 1.1 | 33.5 | 3874.8 | 367.6 | 4.3 | 959.1 | 2.3 | 33.4 | 2.2 | 5278.4 |
+| 15 |  |  |  |  |  |  |  |  |  | 149.5 |
+| 16 |  |  |  |  |  |  |  |  |  | 1869.4 |
+| 17 | 4.2 | 13.6 | 996.3 | 0.0 | 4.6 | 1038.8 | 2.7 | 134.1 | 5.0 | 2199.2 |
+| 18 | 34.9 | 31.5 | 2065.4 | 233.9 | 3.2 | 818.8 | 1.2 | 33.0 | 3.8 | 3225.7 |
+| 19 | 1.2 | 34.1 | 3004.5 | 229.4 | 3.4 | 946.3 | 3.1 | 37.4 | 4.3 | 4263.9 |
+| 20 | 1.3 | 35.6 | 756.9 | 107.4 | 0.0 | 850.6 | 0.0 | 30.1 | 4.3 | 1786.3 |
+| 21 | 2.0 | 37.0 | 3728.5 | 119.7 | 2.2 | 716.8 | 0.0 | 28.1 | 3.0 | 4637.3 |
+| 22 | 4.5 | 6.4 | 777.2 | 0.0 | 14.5 | 6427.8 | 4.3 | 269.6 | 11.6 | 7516.0 |
+
+### End-to-end time by request
+
+Time runs from submitting the question to receiving the final response or error. A completed turn can include a clarification or a report that no answer was found. The table excludes pauses between requests.
+
+| ID | Run | User prompt | Result | Model calls | Tool calls | E2E (s) |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| 01 | second | What is the native resolution of the ViewSonic VP2768A? | Timeout |  |  | 30.151 |
+| 02 | flash | What is the native resolution of the ViewSonic VP2768A? | OK | 4 | 3 | 9.610 |
+| 03 | multi | What is the native resolution of the ViewSonic VP2768A? | OK | 5 | 4 | 15.682 |
+| 04 | multi | What is its maximum USB-C power delivery in watts? | OK | 6 | 5 | 14.742 |
+| 05 | multi | Compare the maximum USB-C charging power in watts for VG2456 and VG2456a. | OK | 6 | 5 | 12.165 |
+| 06 | multi | What is the exact preset resolution of my monitor? | 429 |  |  | 0.131 |
+| 07 | multi | What is the warranty period for my VP2768A? | 429 |  |  | 0.137 |
+| 08 | remaining-live | What is the exact preset resolution of my monitor? | OK | 2 | 1 | 5.039 |
+| 09 | remaining-live | What is the warranty period for my VP2768A? | OK | 4 | 3 | 7.183 |
+| 10 | browser-initial | What is the native resolution of the ViewSonic VP2768A? | OK | 6 | 5 | 17.451 |
+| 11 | browser | What is the native resolution of the ViewSonic VP2768A? | OK | 2 | 1 | 2.577 |
+| 12 | with-hints | What is the native resolution of the ViewSonic VP2768A? | OK | 2 | 1 | 1.859 |
+| 13 | with-hints | What is its maximum USB-C power delivery in watts? | OK | 6 | 5 | 13.429 |
+| 14 | with-hints | Compare the maximum USB-C charging power in watts for VG2456 and VG2456a. | OK | 6 | 5 | 5.278 |
+| 15 | with-hints | What is the exact preset resolution of my monitor? | 429 |  |  | 0.150 |
+| 16 | with-hints | What is the warranty period for my VP2768A? | 429 |  |  | 1.869 |
+| 17 | paced | What is the native resolution of the ViewSonic VP2768A? | OK | 2 | 1 | 2.199 |
+| 18 | paced | What is its maximum USB-C power delivery in watts? | OK | 4 | 3 | 3.226 |
+| 19 | paced | Compare the maximum USB-C charging power in watts for VG2456 and VG2456a. | OK | 5 | 4 | 4.264 |
+| 20 | paced | What is the exact preset resolution of my monitor? | OK | 2 | 1 | 1.786 |
+| 21 | paced | What is the warranty period for my VP2768A? | OK | 3 | 2 | 4.637 |
+| 22 | default-browser | What is the native resolution of the ViewSonic VP2768A? | OK | 2 | 1 | 7.516 |
+| | **Browser** | 3 requests | Completed | | | **27.544** |
+| | **TestClient** | 14 requests | Completed | | | **101.101** |
+| | **Errors** | 5 requests | Errors | | | **32.438** |
+| | **All** | 22 requests | All outcomes | | | **161.082** |

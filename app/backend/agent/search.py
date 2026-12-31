@@ -52,4 +52,11 @@ class DocumentSearch:
             number, snippet = line.split(":", 1)
             path = (folder / name).relative_to(self.root).as_posix()
             files.append({"file": path, "line": int(number), "snippet": snippet[:320]})
-        return json.dumps({"query": query, "matches_found": len(files), "files": files})
+        return json.dumps(
+            {
+                "query": query,
+                "matches_found": len(matches),
+                "truncated": len(matches) > len(files),
+                "files": files,
+            }
+        )

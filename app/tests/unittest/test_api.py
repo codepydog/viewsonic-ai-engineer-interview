@@ -132,7 +132,7 @@ class TestFailures:
         assert response.status_code == 503
         assert "GEMINI_API_KEY" in response.json()["detail"]
 
-    def test_excessive_wait_returns_error(self, client, settings, monkeypatch):
+    def test_excessive_wait_returns_error(self, client, settings, monkeypatch, caplog):
         async def slow(*args, **kwargs):
             await asyncio.sleep(15)
 
@@ -141,6 +141,28 @@ class TestFailures:
         events = ask(client, SETUP)
         assert events[-1]["code"] == "timeout"
         assert not any(e["type"] == "answer" for e in events)
+        calls = json.loads(
+            next(r.message for r in caplog.records if '"error": "timeout"' in r.message)
+        )["calls"]
+        assert len(calls) == 1 and calls[0]["name"] == "gemini"
+        assert calls[0]["ms"] > 0 and calls[0]["state"] in {"running", "cancelled"}
+
+    def test_missing_document_is_logged_as_failed(self, client, monkeypatch, caplog):
+        simulate(monkeypatch, tool("read_file", path="manuals/missing.md"), reply("not_found"))
+        assert ask(client, SETUP)[-1]["code"] == "search"
+        record = next(r.message for r in caplog.records if '"error": "search"' in r.message)
+        read = next(c for c in json.loads(record)["calls"] if c["name"] == "read_file")
+        assert read["state"] == "failed"
+
+    def test_repeated_search_is_visible_in_failure_log(self, client, settings, monkeypatch, caplog):
+        settings.tool_limit = 2
+        simulate(monkeypatch, *[tool("search_content", query="HDMI") for _ in range(5)])
+        assert ask(client, SETUP)[-1]["code"] == "budget"
+        record = next(r.message for r in caplog.records if '"error": "budget"' in r.message)
+        names = [call["name"] for call in json.loads(record)["calls"]]
+        assert names.count("search_content") == 2
+        assert names.count("gemini") == 3
+        assert SETUP not in record and "HDMI" not in record
 
     @pytest.mark.parametrize("code", ["rate_limited", "unavailable", "search", "invalid_citation"])
     def test_failures_never_look_like_answers(self, client, monkeypatch, code):
