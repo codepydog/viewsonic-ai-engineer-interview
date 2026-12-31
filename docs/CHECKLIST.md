@@ -18,7 +18,7 @@ Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERG
 - [x] Start the local application with Docker Compose and the prepared documents. Verify a follow-up and both citations after reloading the browser.
 - [ ] Verify startup from a fresh checkout with a bundled document collection and a reviewer-supplied key.
 
-## [ARCHITECTURE.md](ARCHITECTURE.md)
+## [ARCHITECTURE.md](../ARCHITECTURE.md)
 
 - [x] Diagram all components and data flows from the web page to the database and Gemini.
 - [x] Explain each design decision, its benefits and two alternatives with reasons for rejecting each.
@@ -26,7 +26,7 @@ Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERG
 - [x] Report measured latency by stage for one request and explain how to reduce it.
 - [x] Identify the first bottleneck at 100× load, required changes and how to deploy on AWS.
 
-## [README.md](README.md)
+## [README.md](../README.md)
 
 - [x] Explain what the system does.
 - [x] Document setup and the single startup command.
