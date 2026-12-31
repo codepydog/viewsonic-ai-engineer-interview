@@ -4,9 +4,17 @@ The local demo uses 247 ViewSonic records from the [ENERGY STAR Certified Displa
 
 ## Bundled collection
 
-The [document index](../documents/INDEX.md) links each included record to its source. The records are a Markdown extract of the dataset, which links to the [EPA data license](https://edg.epa.gov/EPA_Data_License.html). The project license covers the original code and documentation only.
+Each Markdown file contains specifications from one certification record. The [document index](../documents/INDEX.md) links each record to its original ENERGY STAR page.
 
 Docker Compose uses the bundled `documents/` folder by default. Set `DOCUMENTS_DIR` in `.env` to use a different collection. The application mounts it read-only and rebuilds the SQLite catalog at startup. Restart after changing files and check the document count at [API health](http://localhost:8000/api/health). An empty collection returns HTTP 503.
+
+## Redistribution
+
+The [dataset metadata](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468/about_data) lists the [EPA Standard Open Data License](https://edg.epa.gov/EPA_Data_License.html). Under that policy, data produced by the EPA is generally in the public domain in the United States unless otherwise specified.
+
+The demo republishes factual specifications such as screen size, resolution and power delivery in Markdown. The [U.S. Copyright Office](https://www.copyright.gov/help/faq/faq-protect.html) explains that copyright can protect how facts are expressed, but does not protect the facts themselves.
+
+This assessment covers the 247 bundled records only. It does not establish permission to reproduce website screenshots, product manuals, FAQs or warranty policies. The [project license](../LICENSE) applies only to the original code and documentation.
 
 ## Import a local archive
 

@@ -2,7 +2,7 @@
 
 The assignment asks for a Gemini assistant that answers questions using at least 20 public documents. It leaves the topic open. This project focuses on ViewSonic product questions.
 
-Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERGY STAR certification records for ViewSonic products. The private repository includes the demo collection. Confirm redistribution terms before publishing.
+Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERGY STAR certification records for ViewSonic products.
 
 ## Working application
 
@@ -39,6 +39,6 @@ Reviewed against [ARCHITECTURE.md](../ARCHITECTURE.md) and the local implementat
 
 ## Submission
 
-- [ ] Confirm redistribution terms before making the repository public.
+- [x] Review and document the [redistribution terms](documents.md#redistribution) for the 247 bundled ENERGY STAR records.
 - [ ] Provide a public GitHub repository with working code, README.md and ARCHITECTURE.md.
 - [ ] Reply to the original email with the repository link within seven days.
