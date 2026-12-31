@@ -30,10 +30,25 @@ uv run ruff format --check .
 uv run ruff check .
 uv run mypy backend
 uv run pytest
+node --test tests/unittest/sourceLink.test.mjs
 npm --prefix frontend run typecheck
 npm --prefix frontend run build
 ```
 
-The default tests run offline. Set `RUN_LIVE=1` and run `uv run pytest -m live` to use Gemini with the first benchmark question and its expected source. See [benchmark instructions](../benchmarks/README.md) for the full question set, timing breakdown and cost estimates.
+The default pytest command runs the offline Python suite in `tests/unittest/`. Node runs the citation link tests. Both use local fixtures.
+
+### Browser tests
+
+Install Chromium once and build the UI before running the tests.
+
+```sh
+uv run playwright install chromium --only-shell
+npm --prefix frontend run build
+uv run pytest tests/e2e
+```
+
+The browser tests start FastAPI on a temporary port with isolated SQLite files. They exercise citation navigation, follow-ups, restored history, retries and temporary keys on mobile. Gemini responses and the external source page use fixtures. No API key or local document collection is required.
+
+For a real Gemini request, configure the key and documents, set `RUN_LIVE=1` and run `uv run pytest tests/e2e -m live`. This checks the first benchmark answer and its source. See [benchmark instructions](../benchmarks/README.md) for the full question set, timing breakdown and cost estimates.
 
 Gemini receives the question, recent history and retrieved content. Complex questions can use several calls. Check that each quoted passage applies to the requested model and region.

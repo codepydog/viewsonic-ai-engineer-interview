@@ -1,20 +1,6 @@
 import { ChevronDown, ExternalLink, FileText } from 'lucide-react'
+import { sourceLink } from '../sourceLink'
 import type { Message } from '../types'
-
-function sourceLink(url: string, passage: string) {
-  if (url.includes(':~:')) return url
-  const encode = (text: string) => encodeURIComponent(text).replaceAll('-', '%2D')
-  const fragments = passage.split('\n').flatMap((line) => {
-    const text = line.trim()
-    if (!text || /^[| :\-]+$/.test(text)) return []
-    // A table label and its value can be separate elements on the source page.
-    const cells = text.startsWith('|') ? text.split('|').map(s => s.trim()).filter(Boolean) : []
-    const range = cells.length > 1 ? [cells[0], cells[cells.length - 1]] : [text]
-    return ['text=' + range.map(encode).join(',')]
-  })
-  if (!fragments.length) return url
-  return url + (url.includes('#') ? '' : '#') + ':~:' + fragments.join('&')
-}
 
 export default function ChatMessage({ message }: { message: Message }) {
   if (message.role === 'user') {

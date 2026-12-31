@@ -11,4 +11,13 @@ summary: Setup and power for the EX100.
 ## Setup
 Press the input button to select HDMI.
 Connect power before turning on the display.
+| Native Resolution (pixels) | 2560 x 1440 |
+"""
+
+SOURCE_PAGE = """
+<!doctype html>
+<main style="padding: 200vh 0">
+    <p>Native Resolution (pixels)</p>
+    <p>2560 x 1440</p>
+</main>
 """
