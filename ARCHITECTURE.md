@@ -12,7 +12,7 @@ To help users find and verify answers in one place, the system pairs a web inter
 
 **Question flow.** The backend sends the question to Gemini with up to five candidate paths when a product identifier matches the SQLite catalog exactly. Gemini chooses which files to read or what to search for. The backend runs the tools locally and returns results to Gemini. The web interface displays the answer with original excerpts and source links. If the search finds no supporting evidence, the agent says so.
 
-![The local agent searches ViewSonic documents and exchanges questions, tool results and answers with the external Gemini API.](docs/architecture.png)
+![The local agent searches ViewSonic documents and exchanges questions, tool results and answers with the external Gemini API.](assets/architecture.png)
 
 FastAPI serves the React interface and streams progress while Agno calls Gemini. The backend looks up each citation in `documents.db` and reads the quoted lines from disk. It sends the final answer only after checking the references. Agno saves conversation history separately in `chat.db` and includes up to three recent turns. Both databases are local SQLite files.
 
