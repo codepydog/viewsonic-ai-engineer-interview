@@ -1,6 +1,10 @@
 # Local documents and generated data
 /local/
-/documents/
+/documents/*
+!/documents/INDEX.md
+!/documents/certifications/
+/documents/certifications/*
+!/documents/certifications/*.md
 *.[pP][dD][fF]
 .env
 .env.*

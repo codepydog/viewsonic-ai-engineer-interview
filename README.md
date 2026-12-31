@@ -10,7 +10,7 @@ Select **Open source document** to verify the answer against the original [VP276
 
 ## Quick start
 
-The demo uses 247 display records. This checkout excludes `documents/`. [Prepare the document collection](docs/documents.md) before starting. Without it, the web page can open but questions will fail.
+The demo includes [247 ENERGY STAR display records](documents/INDEX.md). No separate import is required.
 
 Copy `.env.example` to `.env`, set `GEMINI_API_KEY` with your [Gemini API key](https://aistudio.google.com/apikey), then run the following command.
 

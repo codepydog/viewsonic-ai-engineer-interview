@@ -2,9 +2,11 @@
 
 The local demo uses 247 ViewSonic records from the [ENERGY STAR Certified Displays dataset](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468). The [VP2768A record](https://www.energystar.gov/productfinder/product/certified-displays/details/4511323) supports the first two questions in the [demo](../README.md#try-it). Product manuals, FAQs and warranty policies are pending redistribution clearance.
 
-## Use a prepared collection
+## Bundled collection
 
-Copy the prepared `documents/` folder to the project root or set `DOCUMENTS_DIR` in `.env` to its location for Docker Compose. The application mounts it read-only and rebuilds the SQLite catalog at startup. Restart after changing files and check the document count at [API health](http://localhost:8000/api/health). An empty collection returns HTTP 503.
+The [document index](../documents/INDEX.md) links each included record to its source. The records are a Markdown extract of the dataset, which links to the [EPA data license](https://edg.epa.gov/EPA_Data_License.html). The project license covers the original code and documentation only.
+
+Docker Compose uses the bundled `documents/` folder by default. Set `DOCUMENTS_DIR` in `.env` to use a different collection. The application mounts it read-only and rebuilds the SQLite catalog at startup. Restart after changing files and check the document count at [API health](http://localhost:8000/api/health). An empty collection returns HTTP 503.
 
 ## Import a local archive
 

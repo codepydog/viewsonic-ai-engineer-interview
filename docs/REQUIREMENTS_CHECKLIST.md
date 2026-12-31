@@ -2,7 +2,7 @@
 
 The assignment asks for a Gemini assistant that answers questions using at least 20 public documents. It leaves the topic open. This project focuses on ViewSonic product questions.
 
-Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERGY STAR certification records for ViewSonic products. The local `documents/` folder is excluded from Git. Submission still requires a distributable collection and a clean checkout test.
+Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERGY STAR certification records for ViewSonic products. The private repository includes the demo collection. Confirm redistribution terms before publishing.
 
 ## Working application
 
@@ -18,7 +18,8 @@ Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERG
 - [x] Read GEMINI_API_KEY from the environment, include .env.example and never commit a real key.
 - [x] Run everything except Gemini locally, without additional accounts or keys.
 - [x] Start the local application with Docker Compose and the prepared documents. Verify a follow-up and both citations after reloading the browser.
-- [ ] Include at least 20 public documents cleared for redistribution.
+- [x] Bundle 247 public ENERGY STAR records and their source index.
+- [ ] Confirm redistribution terms before making the repository public.
 - [ ] Verify a fresh checkout with a reviewer-supplied key. Run `docker compose up` and check the sample questions and citations.
 
 ## System design questions
