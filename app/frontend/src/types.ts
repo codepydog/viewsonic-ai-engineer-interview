@@ -1,7 +1,6 @@
 export interface Session {
   id: string
   title: string
-  updated_at: string
 }
 
 export interface Source {

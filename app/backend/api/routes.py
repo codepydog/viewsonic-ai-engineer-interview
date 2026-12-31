@@ -41,12 +41,9 @@ def visitor(request: Request, response: Response) -> str:
 
 def check_catalog(request: Request) -> int:
     settings: Settings = request.app.state.settings
-    if not request.app.state.ready or not settings.documents.is_dir():
+    if not request.app.state.ready:
         raise HTTPException(503, "The document collection is unavailable.")
-    count = count_documents(settings)
-    if not count:
-        raise HTTPException(503, "The document collection is empty.")
-    return count
+    return count_documents(settings)
 
 
 @router.get("/health")
@@ -120,10 +117,9 @@ async def ask(question: Question, request: Request) -> StreamingResponse:
 
         async def run() -> agent.Answer:
             try:
-                async with asyncio.timeout(settings.timeout):
-                    return await agent.ask(
-                        question.question, session, user, settings, queue.put_nowait, trace
-                    )
+                return await agent.ask(
+                    question.question, session, user, settings, queue.put_nowait, trace
+                )
             finally:
                 queue.put_nowait(None)
 
@@ -154,9 +150,6 @@ async def ask(question: Question, request: Request) -> StreamingResponse:
         except agent.AgentError as exc:
             log_failure(exc.code)
             yield event("error", code=exc.code, message=exc.message)
-        except TimeoutError:
-            log_failure("timeout")
-            yield event("error", code="timeout", message="The request timed out. Please try again.")
         except sqlite3.Error, OSError:
             log_failure("database")
             yield event(
