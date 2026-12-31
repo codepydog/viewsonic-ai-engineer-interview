@@ -4,11 +4,76 @@ These results support the [architecture decisions](../ARCHITECTURE.md). The loca
 
 See the [benchmark instructions](../app/benchmarks/README.md) for the current test cases and commands. The browser traces and tool comparison were separate development experiments.
 
+## English benchmark
+
+**All five support questions passed. Discovery passed one of ten turns for a relevant clarification. No recommendation reached the user.** All 15 turns used Gemini 3.5 Flash-Lite and 247 local ENERGY STAR records. Each turn counts once, including timeouts and service failures. The [benchmark guide](../app/benchmarks/README.md) includes actual replies and commands.
+
+| Test | Previous mixed-language run | Latest English run |
+| --- | ---: | ---: |
+| Support under the current rule | 3/5 | 5/5 |
+| Support under the original rule | 2/5 | 4/5 |
+| Discovery under the original criteria | 2/10 | 1/10 |
+
+The [previous run](#product-discovery) used Traditional Chinese for D01–D06. Those prompts are now in English. The agent also dropped a language field and now uses a fixed English response when no evidence is found. Provider availability varied between runs. This comparison cannot isolate the effect of language or model capability.
+
+**Scoring.** The original S04 check required “which” followed by “model”. It rejected “What is the exact model of your monitor?” and an earlier request beginning “Could you please specify”. After the run, I broadened the [text check](../app/benchmarks/cases/displays.json) to recognize common requests for a model number. I rescored the saved answers from both runs without calling Gemini again. Only S04 changed. All evidence checks and [discovery criteria](../app/benchmarks/cases/lifestyle.json) stayed the same.
+
+### Outcomes by turn
+
+| ID | Task | Result | Evidence |
+| --- | --- | --- | --- |
+| S01 | Native resolution | Pass | The VP2768A record lists 2560 × 1440. |
+| S02 | USB-C follow-up | Pass | Retained the VP2768A and cited 90 W. |
+| S03 | Similar model names | Pass | Cited 45 W for the VG2456 and 90 W for the VG2456a. |
+| S04 | Unspecified monitor | Pass | Asked for the exact model. |
+| S05 | Warranty | Pass | Reported no answer in the collection and supplied no citation. |
+| D01 | Sharper gaming display | Timeout | Five listings and five searches left no tool call for a document read. |
+| D02 | Smoother gameplay | HTTP 503 | Gemini failed after three listings. |
+| D03 | One cable for a laptop | Timeout | Read one record before the ninth model call was interrupted. |
+| D04 | Photo editing | Timeout | Read three records but did not finish the answer. |
+| D05 | Built-in speakers | HTTP 503 | The service failed before a document read. |
+| D06 | Bright café menu | Timeout | Read one signage record. The deadline interrupted a subsequent search. |
+| D07 | Gaming and work | Pass | Asked about screen size, resolution and features. |
+| D08 | RPGs at 27 inches | Rejected | Read lines 1–40 of the VP2756-2K record but cited lines 20–50. The range also exceeded the 30-line limit. |
+| D09 | Add 65 W charging | HTTP 503 | Gemini failed before reading a document. The prior turn was missing from history. |
+| D10 | Compare three options | Timeout | Read two records with incomplete history. No comparison reached the user. |
+
+### Timing and usage
+
+![Model and tool calls in chronological order for the English benchmark](assets/english-timeline.svg)
+
+| Suite | Model calls | Tool calls | Input | Cached | Output | Prompt Cache Hit Rate | Total | Median | Cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Support | 18 | 14 | 59,867 | 16,119 | 1,428 | 26.92% | 23.74 s | 2.26 s | $0.01718 |
+| Discovery | 71 | 62 | 540,325 | 274,035 | 4,119 | 50.72% | 212.26 s | 30.10 s | $0.09841 |
+| All | 89 | 76 | 600,192 | 290,154 | 5,547 | 48.34% | 235.99 s | 9.27 s | $0.11558 |
+
+The FastAPI test client measured each streamed response, including failures. Total and median times exclude the pauses of 25 seconds between support turns and 35 seconds between discovery turns. Both suites used minimal thinking, up to ten history turns, limits of ten tool calls and eleven model calls, a 30-second deadline and a five-second search timeout. Client times include overhead outside the agent deadline. No rate limit retries occurred.
+
+Cached tokens are part of input. The hit rate is cached input divided by total reported input. Seven of 89 model calls returned no usage. The [cost estimates](../app/benchmarks/README.md#read-the-results) cover reported tokens only. Including failed turns, the estimated cost per passing turn was $0.00344 for support and $0.09841 for discovery. No cost per successful recommendation can be calculated.
+
+**Next experiment.** Compare how soon the agent reads its first candidate with the current approach. Keep the time and call limits fixed and track both completion and evidence quality. In D01, a faster final model call alone would still have left the agent without a verified document.
+
+### Would 60 seconds help?
+
+Five discovery turns reached the 30 second deadline. I set `QA_TIMEOUT=60` for a separate replay of those questions, with the same model, documents and call limits. The plan included D07–D09 to restore the context for D10. The table uses the original IDs and server timings from the saved traces.
+
+| Case | Outcome with a 60 s deadline | Time |
+| --- | --- | ---: |
+| D01 | Gemini returned HTTP 503 on the second model call. | 2.12 s |
+| D03 | The agent used all ten tools without reading a file. Verification rejected three unread citations. | 17.81 s |
+| D04 | HTTP 429 at the per-minute limit. After a 61 second wait, the retry hit the daily project quota. | 2.15 s and 6.26 s |
+| D06–D10 | Stopped after the daily quota error. | No attempts |
+
+None of the four attempts lasted beyond 30 seconds. The experiment cannot establish whether more time would help. The default stays at 30 seconds. A repeat should compare the same questions across both deadlines, with enough quota to finish, and count verified answers that arrive between 30 and 60 seconds.
+
+The replay used 20 model calls and 16 tool calls. Reported usage covered 85,116 input tokens, including 33,479 cached (39.33%), and 1,238 output tokens. Three calls lacked usage. The estimated $0.01959 is separate from the main run.
+
 ## Product discovery
 
-Can the agent help someone who knows what they need but has no model number? I kept the [five support checks](../app/benchmarks/cases/displays.json) and the [ten discovery criteria](https://github.com/codepydog/viewsonic-ai-engineer-interview/blob/52d5245831e26e68d5bf0e2a628122a71a5982e1/app/benchmarks/cases/lifestyle.json) unchanged. The first six discovery prompts were in Traditional Chinese for both runs and were translated into English afterward. The [original discovery trial](../app/benchmarks/lifestyle.md) returned no fully supported recommendation. This run also checks whether the agent can ask a useful follow-up.
+**Earlier mixed-language trial.** Can the agent help someone who knows what they need but has no model number? I kept the [original support checks](https://github.com/codepydog/viewsonic-ai-engineer-interview/blob/52d5245831e26e68d5bf0e2a628122a71a5982e1/app/benchmarks/cases/displays.json) and the [ten discovery criteria](https://github.com/codepydog/viewsonic-ai-engineer-interview/blob/52d5245831e26e68d5bf0e2a628122a71a5982e1/app/benchmarks/cases/lifestyle.json) unchanged. The first six discovery prompts were in Traditional Chinese for both runs and were translated into English afterward. The [original discovery trial](../app/benchmarks/lifestyle.md) returned no fully supported recommendation. This run also checks whether the agent can ask a useful follow-up.
 
-**Method.** All cases used 247 records, Gemini 3.5 Flash-Lite, minimal thinking, ten history turns, a limit of ten tool calls and eleven model calls, a 30 second agent timeout and a five second grep timeout. The new run used FastAPI TestClient with a live key and separate temporary databases. I waited 25 seconds between support turns and 35 seconds between discovery turns. Both suites allowed one delayed retry on HTTP 429. The application itself does not retry. The earlier support sample used a browser and the earlier discovery sample used TestClient. Request mix, changing provider load and failures prevent a controlled speed comparison.
+**Method.** All cases used 247 records, Gemini 3.5 Flash-Lite, minimal thinking, ten history turns, a limit of ten tool calls and eleven model calls, a 30 second agent timeout and a five second grep timeout. The second run used FastAPI TestClient with a live key and separate temporary databases. I waited 25 seconds between support turns and 35 seconds between discovery turns. Both suites allowed one delayed retry on HTTP 429. The application itself does not retry. The earlier support sample used a browser and the earlier discovery sample used TestClient. Request mix, changing provider load and failures prevent a controlled speed comparison.
 
 | Measure | Before | After |
 | --- | ---: | ---: |

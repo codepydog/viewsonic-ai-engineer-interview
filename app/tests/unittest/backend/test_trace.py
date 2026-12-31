@@ -20,14 +20,14 @@ class TestTrace:
     def test_verified_answer_can_be_traced_back_to_the_original_read(
         self, client, settings, monkeypatch
     ):
-        question = "EX100 的供電能力是多少？"
+        question = "How much power can the EX100 deliver?"
         path = "manuals/EX100.md"
         simulate(
             monkeypatch,
             tool("read_file", path=path),
             reply(
                 "answer",
-                "支援 65 W。",
+                "The EX100 delivers up to 65 W.",
                 [{"path": path, "start_line": 15, "end_line": 15}],
                 [path],
             ),

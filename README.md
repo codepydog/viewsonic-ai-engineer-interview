@@ -1,6 +1,6 @@
 # ViewSonic AI Engineer Take-Home Assignment
 
-Ask about a ViewSonic display or describe what you need. The assistant compares products, cites the original specifications and tells you when it cannot find evidence.
+Look up a ViewSonic display, compare models and verify each answer against the original ENERGY STAR specifications. [Product recommendations](app/benchmarks/README.md) are experimental.
 
 ## Demo
 
@@ -13,11 +13,11 @@ Select **Open source document** to verify an answer. In supported browsers, the 
 [resolution]: https://www.energystar.gov/productfinder/product/certified-displays/details/4511323#:~:text=Native%20Resolution%20(pixels),2560%20x%201440
 
 <details>
-<summary>See a recommendation with a comparison table and source cards</summary>
+<summary>Compare USB-C charging across two models</summary>
 
-A shopper asks in Traditional Chinese for a sharper 27-inch gaming display. This replay of a [live benchmark response](docs/experiments.md#product-discovery) shows how to compare three options and open their records.
+The VG2456 delivers up to 45 W and the VG2456a up to 90 W. This [benchmark replay](docs/experiments.md#english-benchmark) shows the evidence for each model.
 
-![A comparison of three 27-inch 4K monitors with specifications copied from their cited ENERGY STAR records](docs/assets/discovery.png)
+![Two product cards with the charging limits and their original ENERGY STAR passages](docs/assets/comparison.png)
 
 </details>
 

@@ -139,7 +139,6 @@ class Draft(BaseModel):
     content: str
     citations: list[Citation]
     recommended_paths: list[str] = Field(default_factory=list)
-    language: str = "en"
 
 
 def _elapsed(start: float) -> float:
@@ -372,11 +371,7 @@ class _Turn:
                     source = get_source(self.settings, ref.path, ref.start_line, ref.end_line)
                     sources.append(Source.model_validate(source))
             elif draft.kind == "not_found":
-                content = (
-                    "在現有的 ViewSonic 文件中找不到相關資訊。"
-                    if draft.language.startswith("zh")
-                    else REPLIES["not_found"]
-                )
+                content = REPLIES["not_found"]
             else:
                 content = draft.content.strip() or REPLIES[draft.kind]
                 if (

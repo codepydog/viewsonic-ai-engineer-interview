@@ -16,6 +16,23 @@ class TestBenchmark:
         }
         assert prompt_cache_summary([missing])["prompt_cache_hit_rate_pct"] is None
 
+    def test_model_clarification_checks_the_request_and_not_just_the_word_model(self):
+        case = json.loads(DEFAULT_QUESTIONS.read_text(encoding="utf-8"))[3]
+        for question in (
+            "Which ViewSonic model are you using?",
+            "What is the exact model of your monitor?",
+            "Could you please specify the exact model of your monitor so I can provide "
+            "the preset resolution?",
+        ):
+            assert matches(case["expect"], question)
+        for text in (
+            "This model has a resolution of 1920 x 1080.",
+            "Which input are you using on this model?",
+            "What resolution does your model support?",
+            "Could you share your screen size?",
+        ):
+            assert not matches(case["expect"], text)
+
     def test_check_rejects_swapped_model_specs(self):
         case = json.loads(DEFAULT_QUESTIONS.read_text(encoding="utf-8"))[2]
         assert matches(case["expect"], "VG2456: 45 watts. VG2456a: 90 watts.")

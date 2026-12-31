@@ -86,7 +86,7 @@ Before each Gemini call, the agent estimates message size from UTF-8 bytes. At t
 
 A page limits how much reaches the model at once. The next offset keeps later matches accessible. The agent can combine literal phrases in the same document and compare values itself. It may still miss a match within ten calls. I would revisit structured filters if exhaustive comparisons become a requirement. See [tool limits](docs/documents.md#search-limits).
 
-The agent met two of ten criteria in the [discovery trial](docs/experiments.md#product-discovery). Six turns used all ten tools. It found three 27-inch 4K displays in one case, but inferred color accuracy from panel type in another. Verifying a quotation cannot establish that the conclusion follows from it.
+In the [English benchmark](docs/experiments.md#english-benchmark), all five support questions passed. Only one of ten discovery turns passed, for asking a useful follow-up. Five turns timed out. In one case the agent spent all ten tool calls listing and searching without reading a source. I would test reading promising candidates earlier before raising the call limit.
 
 ## 3.2 Database
 
@@ -175,7 +175,7 @@ Fail Fast means stopping the current turn when a required service fails, telling
 
 I chose to stream progress so users can see when the agent is searching, reading or checking sources. The UI shows the answer only after citation checks pass. If the turn times out, the UI keeps the question available for retry. An automatic retry could repeat the same slow search.
 
-The 30-second deadline covers agent execution. The API checks the catalog and session ownership before starting that timer. A [successful lookup](docs/experiments.md#exact-model-lookup) took 17.45 seconds, so this leaves room for variation. The agent can make up to 10 tool calls and 11 model calls, allowing one final response after the last tool call. Each grep process has a five-second limit. I would tune these starting values using completion rates, timeout rates and the latency users are willing to accept.
+The 30-second deadline covers agent execution. The API checks the catalog and session ownership before starting that timer. A [successful lookup](docs/experiments.md#exact-model-lookup) took 17.45 seconds. I initially allowed extra time for variation. Five discovery turns later timed out, but the [60-second replay](docs/experiments.md#would-60-seconds-help) ended at the daily quota before any attempt ran longer than 30 seconds. The default remains provisional. The agent can make up to 10 tool calls and 11 model calls, allowing one final response after the last tool call. Each grep process has a five-second limit. I would tune these starting values using completion rates, timeout rates and the latency users are willing to accept.
 
 #### Observability
 
