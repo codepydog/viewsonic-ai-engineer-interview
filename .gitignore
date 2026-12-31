@@ -1,0 +1,25 @@
+# Local documents and generated data
+/local/
+/documents/
+*.[pP][dD][fF]
+.env
+.env.*
+!.env.example
+*.db*
+*.sqlite*
+/data/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+/benchmarks/results/
+.idea/
+.vscode/
+.DS_Store

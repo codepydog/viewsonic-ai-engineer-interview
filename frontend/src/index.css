@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1d1d1f;
+  --color-muted: #636974;
+  --color-line: #e1e4ea;
+  --color-surface: #f6f7f9;
+  --color-accent: #066add;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", sans-serif;
+}
+
+@layer base {
+  body {
+    background: white;
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  summary, button:enabled { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  summary::-webkit-details-marker { display: none; }
+  svg { flex-shrink: 0; }
+
+  :focus-visible {
+    outline: 3px solid #84baff;
+    outline-offset: 2px;
+  }
+}
+
+.composer {
+  padding: 16px 14px 12px 18px;
+  border-radius: 20px;
+  border: 1px solid #ced5de;
+  box-shadow: 0 2px 6px #18315308, 0 6px 26px #1831530c;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.composer:focus-within {
+  border-color: #6caafa;
+  box-shadow: 0 0 0 3px #007aff14, 0 6px 26px #1831530a;
+}
+
+.composer textarea::placeholder { color: #767b84; }

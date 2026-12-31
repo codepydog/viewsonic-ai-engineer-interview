@@ -1,0 +1,12 @@
+*
+!backend/
+!frontend/
+!uv.lock
+!pyproject.toml
+**/.env*
+**/__pycache__/
+**/node_modules/
+**/dist/
+**/*.tsbuildinfo
+**/.git/
+**/*.log

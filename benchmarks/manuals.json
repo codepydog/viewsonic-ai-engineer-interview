@@ -1,0 +1,62 @@
+[
+  {
+    "question": "What is the preset resolution of the ViewSonic VP2768A?",
+    "expect": "2560\\s*[×x]\\s*1440",
+    "evidence": [
+      {
+        "query": "VP2768A",
+        "url": "https://manuals.viewsonic.com/VP2768A",
+        "pattern": "2560\\s*[×x]\\s*1440"
+      }
+    ]
+  },
+  {
+    "question": "What VESA hole pattern do I need for that monitor?",
+    "follow_up": true,
+    "expect": "100\\s*[×x]\\s*100",
+    "evidence": [
+      {
+        "query": "VP2768A",
+        "url": "https://manuals.viewsonic.com/VP2768A",
+        "pattern": "100\\s*[×x]\\s*100"
+      }
+    ]
+  },
+  {
+    "question": "Compare the preset pixel resolutions of the VP2768A and VP2786-4K.",
+    "expect": "(?=.*VP2768A[^0-9]{0,80}2560\\s*[×x]\\s*1440)(?=.*VP2786-4K[^0-9]{0,80}3840\\s*[×x]\\s*2160)",
+    "evidence": [
+      {
+        "query": "VP2768A",
+        "url": "https://manuals.viewsonic.com/VP2768A",
+        "pattern": "2560\\s*[×x]\\s*1440"
+      },
+      {
+        "query": "VP2786-4K",
+        "url": "https://manuals.viewsonic.com/VP2786-4K",
+        "pattern": "3840\\s*[×x]\\s*2160"
+      }
+    ]
+  },
+  {
+    "question": "My monitor shows no signal over HDMI. What input selection should I check?",
+    "expect": "(?=.*HDMI)(?=.*(input|source|port))",
+    "evidence": [
+      {
+        "query": "no video signal",
+        "url": "https://support.viewsonic.com/en/support/solutions/articles/33000222291-what-should-i-do-if-there-is-no-video-signal-when-using-the-hdmi-port-",
+        "pattern": "(?=.*HDMI)(?=.*input)"
+      }
+    ]
+  },
+  {
+    "question": "What is the exact preset resolution of my monitor?",
+    "expect": "which.*model",
+    "evidence": []
+  },
+  {
+    "question": "What is the serial number of the monitor on my desk?",
+    "expect": "couldn.t find",
+    "evidence": []
+  }
+]

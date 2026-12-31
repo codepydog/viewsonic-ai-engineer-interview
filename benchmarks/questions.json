@@ -1,0 +1,51 @@
+[
+  {
+    "question": "What is the native resolution of the ViewSonic VP2768A?",
+    "expect": "2560\\s*[×x]\\s*1440",
+    "evidence": [
+      {
+        "query": "VP2768A",
+        "url": "https://www.energystar.gov/productfinder/product/certified-displays/details/4511323",
+        "pattern": "2560\\s*x\\s*1440"
+      }
+    ]
+  },
+  {
+    "question": "What is its maximum USB-C power delivery in watts?",
+    "follow_up": true,
+    "expect": "\\b90\\s*w",
+    "evidence": [
+      {
+        "query": "VP2768A",
+        "url": "https://www.energystar.gov/productfinder/product/certified-displays/details/4511323",
+        "pattern": "Maximum Power Delivery[^\\n]*90"
+      }
+    ]
+  },
+  {
+    "question": "Compare the maximum USB-C charging power in watts for VG2456 and VG2456a.",
+    "expect": "(?=.*\\bVG2456\\b[^0-9]{0,80}45\\s*w)(?=.*\\bVG2456a\\b[^0-9]{0,80}90\\s*w)",
+    "evidence": [
+      {
+        "query": "VG2456",
+        "url": "https://www.energystar.gov/productfinder/product/certified-displays/details/2349786",
+        "pattern": "Maximum Power Delivery[^\\n]*45"
+      },
+      {
+        "query": "VG2456a",
+        "url": "https://www.energystar.gov/productfinder/product/certified-displays/details/2378336",
+        "pattern": "Maximum Power Delivery[^\\n]*90"
+      }
+    ]
+  },
+  {
+    "question": "What is the exact preset resolution of my monitor?",
+    "expect": "which.*model",
+    "evidence": []
+  },
+  {
+    "question": "What is the warranty period for my VP2768A?",
+    "expect": "couldn.t find",
+    "evidence": []
+  }
+]
