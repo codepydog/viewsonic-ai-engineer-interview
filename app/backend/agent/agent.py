@@ -4,7 +4,6 @@ import sqlite3
 from collections import defaultdict
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
 from typing import Any, Literal
@@ -26,7 +25,7 @@ from sqlalchemy.pool import NullPool
 
 from backend.agent.search import DocumentSearch
 from backend.config import Settings
-from backend.database import count_documents, get_source, model_paths
+from backend.database import get_source, model_paths
 
 INSTRUCTIONS = Path(__file__).with_name("instructions.md").read_text(encoding="utf-8")
 REPLIES = {
@@ -173,9 +172,7 @@ class _Turn:
     async def track(
         self, function_name: str, function_call: Callable[..., Awaitable[str]], args: dict[str, Any]
     ) -> str:
-        reading = function_name == "read_file"
         self.metrics["tool_calls"] += 1
-        self.status("Reading the document…" if reading else "Searching documents…")
         with self.trace.measure(function_name) as call:
             return await self._run_tool(function_name, function_call, args, call)
 
@@ -187,6 +184,7 @@ class _Turn:
         call: dict[str, Any],
     ) -> str:
         reading = function_name == "read_file"
+        self.status("Reading the document…" if reading else "Searching documents…")
         if reading:
             path = args.get("path", "")
             first = max(1, int(args.get("start_line") or 1))
@@ -306,8 +304,6 @@ async def ask(
     workspace = Workspace(root=settings.documents, allowed=["list", "read"], confirm=[])
     preflight = perf_counter()
     with _chat(settings) as db:
-        if not count_documents(settings) or not settings.documents.is_dir():
-            raise AgentError("search")
         session = db.get_session(session_id=session_id, runs_limit=1)
         if session is not None and (
             not isinstance(session, AgentSession) or session.user_id != user_id
@@ -372,7 +368,6 @@ def list_sessions(user_id: str, settings: Settings) -> list[dict[str, str]]:
             {
                 "id": session.session_id,
                 "title": session.session_data["session_name"],
-                "updated_at": datetime.fromtimestamp(session.updated_at or 0, UTC).isoformat(),
             }
             for session in sessions
             if isinstance(session, AgentSession)

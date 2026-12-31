@@ -56,11 +56,9 @@ def build_catalog(root: Path, db: Path) -> int:
         rows.append(
             (
                 path,
-                file.parent.name,
                 meta["title"],
                 meta["source_url"],
                 json.dumps(meta["models"]),
-                json.dumps(meta, default=str),
                 sha256(text.encode()).digest(),
             )
         )
@@ -71,10 +69,10 @@ def build_catalog(root: Path, db: Path) -> int:
         conn.execute("BEGIN IMMEDIATE")
         conn.execute("DROP TABLE IF EXISTS documents")
         conn.execute("""CREATE TABLE documents (
-            path TEXT PRIMARY KEY, category TEXT, title TEXT, source_url TEXT,
-            models TEXT, metadata TEXT, digest BLOB
+            path TEXT PRIMARY KEY, title TEXT, source_url TEXT,
+            models TEXT, digest BLOB
         )""")
-        conn.executemany("INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
+        conn.executemany("INSERT INTO documents VALUES (?, ?, ?, ?, ?)", rows)
     return len(rows)
 
 
@@ -85,7 +83,7 @@ def _connect(db: Path) -> sqlite3.Connection:
 def count_documents(settings: Settings) -> int:
     with closing(_connect(settings.catalog_db)) as conn:
         count, sample = conn.execute("SELECT COUNT(*), MIN(path) FROM documents").fetchone()
-    if sample and not (settings.documents / sample).is_file():
+    if not sample or not (settings.documents / sample).is_file():
         raise OSError("The document collection has changed. Rebuild the catalog.")
     return int(count)
 

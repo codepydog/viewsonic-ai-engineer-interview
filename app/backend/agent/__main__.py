@@ -1,10 +1,11 @@
 import argparse
 import asyncio
+import sqlite3
 from uuid import uuid4
 
 from backend.agent.agent import AgentError, ask
 from backend.config import Settings
-from backend.database import build_catalog
+from backend.database import build_catalog, count_documents
 
 
 def main() -> None:
@@ -13,10 +14,12 @@ def main() -> None:
     options = parser.parse_args()
     settings = Settings()
     try:
-        if not settings.catalog_db.exists():
+        if settings.catalog_db.exists():
+            count_documents(settings)
+        else:
             build_catalog(settings.documents, settings.catalog_db)
         answer = asyncio.run(ask(options.question, str(uuid4()), "cli", settings, print))
-    except (AgentError, OSError, ValueError) as exc:
+    except (AgentError, OSError, sqlite3.Error, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
     print(answer.model_dump_json(indent=2))
 
