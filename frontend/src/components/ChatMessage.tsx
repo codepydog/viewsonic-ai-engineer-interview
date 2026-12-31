@@ -1,6 +1,21 @@
 import { ChevronDown, ExternalLink, FileText } from 'lucide-react'
 import type { Message } from '../types'
 
+function sourceLink(url: string, passage: string) {
+  if (url.includes(':~:')) return url
+  const encode = (text: string) => encodeURIComponent(text).replaceAll('-', '%2D')
+  const fragments = passage.split('\n').flatMap((line) => {
+    const text = line.trim()
+    if (!text || /^[| :\-]+$/.test(text)) return []
+    // A table label and its value can be separate elements on the source page.
+    const cells = text.startsWith('|') ? text.split('|').map(s => s.trim()).filter(Boolean) : []
+    const range = cells.length > 1 ? [cells[0], cells[cells.length - 1]] : [text]
+    return ['text=' + range.map(encode).join(',')]
+  })
+  if (!fragments.length) return url
+  return url + (url.includes('#') ? '' : '#') + ':~:' + fragments.join('&')
+}
+
 export default function ChatMessage({ message }: { message: Message }) {
   if (message.role === 'user') {
     return (
@@ -31,7 +46,7 @@ export default function ChatMessage({ message }: { message: Message }) {
                   {passage}
                 </blockquote>
                 {url.startsWith('https://') && (
-                  <a className="mt-3 inline-flex items-center gap-1 text-accent hover:underline" href={url} target="_blank" rel="noreferrer">
+                  <a className="mt-3 inline-flex items-center gap-1 text-accent hover:underline" href={sourceLink(url, passage)} target="_blank" rel="noreferrer">
                     Open source document <ExternalLink size={14} />
                   </a>
                 )}

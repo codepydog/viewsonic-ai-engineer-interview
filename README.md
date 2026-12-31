@@ -1,6 +1,8 @@
-# ViewSonic Q&A
+# ViewSonic AI Engineer Take-Home Assignment
 
-Ask about a ViewSonic product and verify the answer against the original document. If the assistant cannot find supporting evidence, it says so.
+This assistant answers questions about ViewSonic products, cites the original passages and tells users when it cannot find supporting evidence.
+
+See the [requirements checklist](docs/REQUIREMENTS_CHECKLIST.md) for the assignment requirements and system design questions.
 
 ## Quick start
 
@@ -18,7 +20,7 @@ Open [localhost:8000](http://localhost:8000). For a temporary key, open **Settin
 
 1. Ask “What is the native resolution of the ViewSonic VP2768A?” and press **Enter**.
 2. In the same chat, ask “What is its maximum USB-C power delivery in watts?”
-3. Under **Sources**, read the quoted passage and select **Open source document** to verify it.
+3. Under **Sources**, select **Open source document**. Supported browsers highlight the passage if the text matches the source page.
 4. Select **New chat** and ask “What is the warranty period for my VP2768A?” The demo records contain no warranty terms. Reopen the first conversation under **Recent chats**.
 
 ## Architecture

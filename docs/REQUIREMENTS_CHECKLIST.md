@@ -1,4 +1,6 @@
-# Assignment checklist
+# Assignment Requirements Checklist
+
+The assignment asks for a Gemini assistant that answers questions using at least 20 public documents. It leaves the topic open. This project focuses on ViewSonic product questions.
 
 Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERGY STAR certification records for ViewSonic products. The local `documents/` folder is excluded from Git. Submission still requires a distributable collection and a clean checkout test.
 
@@ -18,13 +20,15 @@ Verified locally with Docker Compose, Gemini 3.5 Flash-Lite and 247 public ENERG
 - [x] Start the local application with Docker Compose and the prepared documents. Verify a follow-up and both citations after reloading the browser.
 - [ ] Verify startup from a fresh checkout with a bundled document collection and a reviewer-supplied key.
 
-## [ARCHITECTURE.md](../ARCHITECTURE.md)
+## System design questions
 
-- [x] Diagram all components and data flows from the web page to the database and Gemini.
-- [x] Explain each design decision, its benefits and two alternatives with reasons for rejecting each.
-- [x] Cover slow, unavailable or rate-limited Gemini, database outages and invalid input. Include a short production pre-mortem with preventive actions.
-- [x] Report measured latency by stage for one request and explain how to reduce it.
-- [x] Identify the first bottleneck at 100× load, required changes and how to deploy on AWS.
+The [architecture document](../ARCHITECTURE.md) addresses the five questions used to evaluate the design.
+
+- [x] **Diagram**. How does data flow between the web page, backend, database and Gemini?
+- [x] **Decisions**. Why choose this database, model, framework and retrieval method? What does each choice gain, and why reject two alternatives for each?
+- [x] **Failure cases**. How does the system handle slow, unavailable or rate-limited Gemini, database outages and invalid input? Which production failures are most likely, and how can they be prevented?
+- [x] **Latency**. How much time did each stage of a measured request take? What would reduce the delay?
+- [x] **Scale**. What breaks first at 100 times the load? What would change, and how would the system run on AWS?
 
 ## [README.md](../README.md)
 
