@@ -67,6 +67,7 @@ uv run python -m benchmarks.evaluate --live --pause 25 --retry-rate-limit --outp
 | Search | `rank` is the expected file’s position in the first page of matching lines sorted by path. A missing path means the source is absent. A known path with no rank means it was absent from the first page. |
 | Answer quality | The checks compare answer text, source URLs and original passages. Review the saved answers for meaning, correct model attribution and completeness. |
 | Latency | `client_ms` covers the full streamed response inside FastAPI. It excludes browser transport and pauses. `model_ms` includes `generation_ms`. |
+| **Prompt Cache Hit Rate** | `prompt_cache_hit_rate_pct` is the percentage of input tokens served from cache across all reported calls, including work before errors and retries. It is null if no input usage was reported. See the [measured rates](../../docs/experiments.md#prompt-cache-hit-rate). |
 | Cost | Divide the estimated cost of all turns by the number of passing answers with citations. The report omits this metric if any cost is unknown or no cited answer passes. |
 
 Keep reports out of Git because they can contain source text. The [local traces](../../docs/development.md#request-traces) include a case ID, a unique request ID for each attempt, stage timings and any reported usage. See [search results](../../docs/experiments.md#current-search-checks) and the [earlier live trial](../../docs/experiments.md#five-questions).

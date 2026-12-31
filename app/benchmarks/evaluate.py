@@ -59,6 +59,20 @@ def passages_match(sources: list[Row], root: Path) -> bool:
     return True
 
 
+def prompt_cache_summary(rows: list[Row]) -> Row:
+    inputs = cached = 0
+    for row in rows:
+        for attempt in [*row.get("prior_attempts", []), row]:
+            metrics = attempt.get("metrics", {})
+            inputs += int(metrics.get("input_tokens", 0))
+            cached += int(metrics.get("cached_tokens", 0))
+    return {
+        "input_tokens": inputs,
+        "cached_tokens": cached,
+        "prompt_cache_hit_rate_pct": round(100 * cached / inputs, 2) if inputs else None,
+    }
+
+
 def live(
     cases: list[Row], settings: Settings, pause: float = 0, retry_rate_limit: bool = False
 ) -> list[Row]:
@@ -100,12 +114,15 @@ def live(
                     "question": question,
                     "client_ms": elapsed,
                 }
+                if event.get("type") == "answer":
+                    break
+                # A failed turn can still have metered calls before the error.
+                trace = settings.trace_dir / f"{request_id}.json"
+                record = json.loads(trace.read_text(encoding="utf-8")) if trace.exists() else {}
+                row["metrics"] = record.get("metrics", {})
                 if event.get("code") != "rate_limited" or not retry_rate_limit or attempt:
                     break
-                trace = settings.trace_dir / f"{request_id}.json"
-                calls = (
-                    json.loads(trace.read_text(encoding="utf-8"))["calls"] if trace.exists() else []
-                )
+                calls = record.get("calls", [])
                 wait = max(
                     61.0, max((call.get("retry_after_s", 0) for call in calls), default=0) + 1
                 )
@@ -191,6 +208,7 @@ def main() -> None:
             )
             rows = live(cases, cfg, args.pause, args.retry_rate_limit)
         report.update(mode="live", model=cfg.model, planned=len(cases), turns=rows)
+        report.update(prompt_cache_summary(rows))
         if manual:
             report["scoring"] = "manual"
         else:

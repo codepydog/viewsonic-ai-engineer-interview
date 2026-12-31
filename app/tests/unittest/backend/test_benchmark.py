@@ -1,10 +1,21 @@
 import json
 
-from benchmarks.evaluate import DEFAULT_QUESTIONS, live, matches
+from benchmarks.evaluate import DEFAULT_QUESTIONS, live, matches, prompt_cache_summary
 from tests.fixtures.responses import reply, simulate, tool
 
 
 class TestBenchmark:
+    def test_cache_rate_includes_reported_usage_from_failed_attempts(self):
+        failed = {"error": "rate_limited", "metrics": {"input_tokens": 100, "cached_tokens": 80}}
+        retry = {"prior_attempts": [failed], "metrics": {"input_tokens": 300, "cached_tokens": 20}}
+        missing = {"error": "timeout"}
+        assert prompt_cache_summary([retry, missing]) == {
+            "input_tokens": 400,
+            "cached_tokens": 100,
+            "prompt_cache_hit_rate_pct": 25.0,
+        }
+        assert prompt_cache_summary([missing])["prompt_cache_hit_rate_pct"] is None
+
     def test_check_rejects_swapped_model_specs(self):
         case = json.loads(DEFAULT_QUESTIONS.read_text(encoding="utf-8"))[2]
         assert matches(case["expect"], "VG2456: 45 watts. VG2456a: 90 watts.")

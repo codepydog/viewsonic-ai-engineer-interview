@@ -248,7 +248,7 @@ To see how often users experience long waits, I would repeat the same questions 
 | Option | What to test |
 | --- | --- |
 | Model selection | Compare Gemini models on direct lookups, follow-up questions and product comparisons. Check which models respond consistently across repeated runs. |
-| Prompt caching | Measure cache hits, latency and input cost when follow-up questions reuse the same context. |
+| Prompt caching | The [Prompt Cache Hit Rate](docs/experiments.md#prompt-cache-hit-rate) was 53.36% across 15 turns. Compare latency and input cost on repeated runs of the same questions to isolate the effect of reuse. |
 | Response caching | Reuse verified answers only for identical, standalone questions. Invalidate cached answers when the source documents change. |
 
 See [Experiments](docs/experiments.md#all-recorded-request-times) for the measurement method and individual timings.

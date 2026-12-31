@@ -57,6 +57,20 @@ Four of five passed the original automated checks. The remaining response asked 
 
 The five turns took 2.63, 7.27, 2.41, 3.24 and 2.22 seconds respectively. The 13 calls reported 32,238 input tokens (1,856 cached) and 1,207 output tokens, about $0.01219 at the same rates.
 
+### Prompt Cache Hit Rate
+
+The rate is total cached input tokens divided by total input tokens. A call that reuses part of a prompt contributes only the reused tokens to the numerator. Five failed calls reported no usage and are excluded.
+
+| Run | Cached input tokens | Total input tokens | Prompt Cache Hit Rate |
+| --- | ---: | ---: | ---: |
+| Support | 4,593 | 29,894 | 15.36% |
+| Discovery | 419,845 | 765,529 | 54.84% |
+| All 15 benchmark turns | 424,438 | 795,423 | 53.36% |
+| Independent checkout | 1,856 | 32,238 | 5.76% |
+| Both runs combined | 426,294 | 827,661 | 51.51% |
+
+Discovery accounted for most of the input. Its higher reuse rate still left 345,684 uncached tokens, compared with 25,301 for support.
+
 ## Clean checkout test
 
 I cloned commit `3bcaba2` from GitHub, supplied the test key through `GEMINI_API_KEY` and ran Docker Compose with a new storage volume and a separate local port. The health endpoint reported 247 documents and Gemini 3.5 Flash-Lite. No manual import was needed.
