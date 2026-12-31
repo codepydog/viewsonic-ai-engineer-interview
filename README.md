@@ -45,7 +45,7 @@ See the [requirements checklist](docs/REQUIREMENTS_CHECKLIST.md) for the assignm
 
 ## License
 
-Copyright (c) 2026 Happydog
+Copyright (c) 2026 codepydog
 
 The original code and documentation are available under the [MIT + No Capture License (MITNC-1.1)](LICENSE).
 
