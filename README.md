@@ -6,7 +6,11 @@ This assistant answers questions about ViewSonic products, cites the original pa
 
 ![A VP2768A resolution question and USB-C follow-up with both ENERGY STAR citations expanded](docs/assets/chat-demo.png)
 
-Select **Open source document** to verify the answer against the original [VP2768A specification](https://www.energystar.gov/productfinder/product/certified-displays/details/4511323).
+Select **Open source document** to verify an answer. In supported browsers, the [ENERGY STAR page for the VP2768A][resolution] opens with the cited resolution highlighted.
+
+[![ENERGY STAR highlights Native Resolution (pixels) and 2560 x 1440](docs/assets/source-highlight.png)][resolution]
+
+[resolution]: https://www.energystar.gov/productfinder/product/certified-displays/details/4511323#:~:text=Native%20Resolution%20(pixels),2560%20x%201440
 
 ## Quick start
 
