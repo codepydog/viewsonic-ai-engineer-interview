@@ -68,8 +68,8 @@ export default function Sidebar({ sessions, selected, disabled, error, onSelect,
             <CircleHelp size={16} /> About this guide
           </summary>
           <p className="px-2 pb-2 font-normal leading-5">
-            This assistant searches local ViewSonic documents. Check the quoted passages and official links
-            before acting on an answer.
+            This guide searches local documents. The demo includes ENERGY STAR specifications for
+            ViewSonic displays. Open a citation to check the original record.
           </p>
         </details>
         <button

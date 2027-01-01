@@ -10,7 +10,7 @@ See the [requirements checklist](docs/REQUIREMENTS_CHECKLIST.md) for the assignm
 
 ![A VP2768A resolution question and USB-C follow-up with both ENERGY STAR citations expanded](docs/assets/chat-demo.png)
 
-Select **Open source document** to verify an answer. In supported browsers, the [ENERGY STAR page for the VP2768A][resolution] opens with the cited resolution highlighted.
+Select **Open source document** to see the [VP2768A resolution highlighted][resolution] in supported browsers. For fields missing from the product page, select **Full record (JSON)** and check [`maximum_power_delivery_w`](https://data.energystar.gov/resource/qbg3-d468.json?pd_id=4511323) for USB-C charging power.
 
 [![ENERGY STAR highlights Native Resolution (pixels) and 2560 x 1440](docs/assets/source-highlight.png)][resolution]
 
@@ -19,7 +19,7 @@ Select **Open source document** to verify an answer. In supported browsers, the 
 <details>
 <summary>Compare USB-C charging across two models</summary>
 
-The VG2456 delivers up to 45 W and the VG2456a up to 90 W. This [benchmark replay](docs/experiments.md#english-benchmark) shows the evidence for each model.
+The [VG2456](https://data.energystar.gov/resource/qbg3-d468.json?pd_id=2349786) delivers up to 45 W and the [VG2456a](https://data.energystar.gov/resource/qbg3-d468.json?pd_id=2378336) up to 90 W. This [benchmark replay](docs/experiments.md#english-benchmark) shows the evidence for each model.
 
 ![Two product cards with the charging limits and their original ENERGY STAR passages](docs/assets/comparison.png)
 
@@ -27,7 +27,7 @@ The VG2456 delivers up to 45 W and the VG2456a up to 90 W. This [benchmark repla
 
 ## Data source
 
-The demo uses ViewSonic display specifications from the public [ENERGY STAR Certified Displays](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468) dataset. I chose it because each certification record has an official page where users can verify the cited specifications.
+The demo uses the public [ENERGY STAR Certified Displays](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468) dataset because each ViewSonic display has a certification ID that links its specifications to an official record.
 
 The [records](documents/INDEX.md) are included in the repository. No separate import is required. See [Documents](docs/documents.md) for source and licensing details.
 

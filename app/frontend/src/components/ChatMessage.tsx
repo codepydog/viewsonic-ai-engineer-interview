@@ -1,9 +1,10 @@
-import { ChevronDown, ExternalLink, FileText } from 'lucide-react'
+import { ChevronDown, FileText } from 'lucide-react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { sourceLink } from '../sourceLink'
 import type { Message } from '../types'
 import ProductCards from './ProductCards'
+import SourceLinks from './SourceLinks'
 
 // Only verified sources can create links. Model output cannot embed external resources.
 const allowed = [
@@ -51,14 +52,10 @@ export default function ChatMessage({ message }: { message: Message }) {
                 <ChevronDown size={16} className="ml-auto text-muted group-open:rotate-180" />
               </summary>
               <div className="px-4 pb-3">
-                <blockquote className="max-h-64 overflow-y-auto border-l-2 border-blue-200 pl-3 leading-6 whitespace-pre-wrap text-gray-700">
+                <blockquote className="mb-3 max-h-64 overflow-y-auto border-l-2 border-blue-200 pl-3 leading-6 whitespace-pre-wrap text-gray-700">
                   {passage}
                 </blockquote>
-                {url.startsWith('https://') && (
-                  <a className="mt-3 inline-flex items-center gap-1 text-accent hover:underline" href={sourceLink(url, passage)} target="_blank" rel="noreferrer">
-                    Open source document <ExternalLink size={14} />
-                  </a>
-                )}
+                {url.startsWith('https://') && <SourceLinks href={sourceLink(url, passage)} />}
               </div>
             </details>
           ))}

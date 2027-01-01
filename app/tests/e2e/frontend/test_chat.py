@@ -1,7 +1,8 @@
 from google.genai.errors import ClientError
 from playwright.sync_api import Page, expect
 
-from tests.fixtures.documents import SOURCE_PAGE
+from backend.database import build_catalog
+from tests.fixtures.documents import GUIDE, SOURCE_PAGE
 from tests.fixtures.questions import POWER, RESOLUTION, WARRANTY
 from tests.fixtures.responses import reply, tool
 
@@ -13,6 +14,31 @@ def submit(page: Page, question: str) -> None:
 
 
 class TestChat:
+    def test_card_and_citation_link_to_the_same_energy_star_record(self, settings, page, gemini):
+        path = "manuals/EX100.md"
+        url = "https://www.energystar.gov/productfinder/product/certified-displays/details/123"
+        guide = GUIDE.replace("https://manuals.viewsonic.com/example", url)
+        (settings.documents / path).write_text(guide, encoding="utf-8")
+        build_catalog(settings.documents, settings.catalog_db)
+        gemini.side_effect = [
+            tool("read_file", path=path),
+            reply(
+                "answer",
+                "The EX100 delivers up to 65 W.",
+                [{"path": path, "start_line": 15, "end_line": 15}],
+                recommended_paths=[path],
+            ),
+        ]
+        submit(page, POWER)
+        for section in ("Recommended products", "Sources"):
+            region = page.get_by_role("region", name=section)
+            expect(region.get_by_role("link", name="Full record")).to_have_attribute(
+                "href", "https://data.energystar.gov/resource/qbg3-d468.json?pd_id=123"
+            )
+        expect(page.get_by_role("link", name="Open source document")).to_have_attribute(
+            "href", url + "#:~:text=USB%2DC%20power%20delivery,65%20W"
+        )
+
     def test_recommendation_markdown_and_card_survive_mobile_reload(self, page, gemini):
         path = "manuals/EX100.md"
         question = "Which monitor can charge my laptop?"

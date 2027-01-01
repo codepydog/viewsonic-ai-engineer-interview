@@ -50,5 +50,5 @@ Reviewed against [ARCHITECTURE.md](../ARCHITECTURE.md) and the local implementat
 ## Submission
 
 - [x] Review and document the [redistribution terms](documents.md#redistribution) for the 247 bundled ENERGY STAR records.
-- [ ] Provide a public GitHub repository with working code, README.md and ARCHITECTURE.md.
+- [x] Provide a [public GitHub repository](https://github.com/codepydog/viewsonic-ai-engineer-interview) with working code, README.md and ARCHITECTURE.md.
 - [ ] Reply to the original email with the repository link within seven days.

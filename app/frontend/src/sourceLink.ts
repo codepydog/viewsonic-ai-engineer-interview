@@ -1,5 +1,13 @@
 import type { ProductCard, Source } from './types'
 
+// ENERGY STAR product pages omit some fields, including maximum USB-C power.
+export function energyStarRecord(href: string) {
+  const page = 'https://www.energystar.gov/productfinder/product/certified-displays/details/'
+  if (!href.startsWith(page)) return
+  const id = href.slice(page.length).split('#')[0]
+  if (/^\d+$/.test(id)) return `https://data.energystar.gov/resource/qbg3-d468.json?pd_id=${id}`
+}
+
 export function cardLink(card: ProductCard, sources: Source[]) {
   if (!card.url.startsWith('https://')) return
   const cited = sources.filter(s => s.path === card.path && s.url === card.url)

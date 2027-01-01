@@ -1,6 +1,7 @@
-import { ExternalLink, Monitor } from 'lucide-react'
+import { Monitor } from 'lucide-react'
 import { cardLink } from '../sourceLink'
 import type { ProductCard, Source } from '../types'
+import SourceLinks from './SourceLinks'
 
 export default function ProductCards({ cards, sources }: { cards: ProductCard[]; sources: Source[] }) {
   return (
@@ -23,10 +24,7 @@ export default function ProductCards({ cards, sources }: { cards: ProductCard[];
                 </div>
               ))}
             </dl>
-            <a href={href} target="_blank" rel="noreferrer" aria-label={`View source for ${card.title}`}
-              className="inline-flex w-fit items-center gap-1 text-accent hover:underline">
-              View source <ExternalLink size={14} />
-            </a>
+            <SourceLinks href={href} product={card.title} />
           </div>
         )
       })}
