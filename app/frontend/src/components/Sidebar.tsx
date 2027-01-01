@@ -78,7 +78,6 @@ export default function Sidebar({ sessions, selected, disabled, error, onSelect,
           aria-haspopup="dialog"
         >
           <Settings size={16} /> Settings
-          <kbd aria-hidden="true" className="ml-auto rounded border border-line bg-white px-1.5 py-0.5 text-[11px] font-normal">/model</kbd>
         </button>
       </div>
     </aside>

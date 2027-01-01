@@ -78,10 +78,6 @@ export default function App() {
 
     setError('')
     setDraft('')
-    if (/^\/model(?:\s|$)/i.test(question)) {
-      openSettings()
-      return
-    }
     setStatus('Checking documents…')
     setMessages([...messages, { role: 'user', content: question, sources: [] }])
     try {

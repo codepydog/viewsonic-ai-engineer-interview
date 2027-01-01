@@ -1,6 +1,12 @@
 # ViewSonic AI Engineer Take-Home Assignment
 
-Look up a ViewSonic display, compare models and verify each answer against the original ENERGY STAR specifications. [Product recommendations](app/benchmarks/README.md) are experimental.
+[中文版](docs/ViewSonic.zh-TW.html)（在 GitHub 點選 **Download raw file**，下載後用瀏覽器開啟）
+
+ViewSonic’s AI Engineer take-home assignment asks candidates to build a Gemini assistant that answers questions from public documents and shows the passages supporting each answer.
+
+The assignment leaves the topic open. I chose ViewSonic product support and built an agent that helps users look up display specifications, compare models and verify answers against the original documents.
+
+See the [requirements checklist](docs/REQUIREMENTS_CHECKLIST.md) for the assignment requirements and system design questions.
 
 ## Demo
 
@@ -21,9 +27,13 @@ The VG2456 delivers up to 45 W and the VG2456a up to 90 W. This [benchmark repla
 
 </details>
 
-## Quick start
+## Data source
 
-The demo includes [247 ENERGY STAR display records](documents/INDEX.md). No separate import is required.
+The demo uses ViewSonic display specifications from the public [ENERGY STAR Certified Displays](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468) dataset. I chose it because each certification record has an official page where users can verify the cited specifications.
+
+The [records](documents/INDEX.md) are included in the repository. No separate import is required. See [Documents](docs/documents.md) for source and licensing details.
+
+## Quick start
 
 Start from the repository root. You can enter a [Gemini API key](https://aistudio.google.com/apikey) in the UI after startup. For a persistent server key, first copy `.env.example` to `.env` and set `GEMINI_API_KEY`.
 
@@ -31,7 +41,7 @@ Start from the repository root. You can enter a [Gemini API key](https://aistudi
 docker compose up
 ```
 
-Check [API health](http://localhost:8000/api/health) for the document count, then open [localhost:8000](http://localhost:8000). For a temporary key, open **Settings → Model** or type `/model`, paste your key and select **Save**. Refresh to clear it. Chat history and [request traces](docs/development.md#request-traces) stay in the local Docker volume.
+Check [API health](http://localhost:8000/api/health) for the document count, then open [localhost:8000](http://localhost:8000). For a temporary key, open **Settings → Model**, paste your key and select **Save**. Refresh to clear it. Chat history and [request traces](docs/development.md#request-traces) stay in the local Docker volume.
 
 ## Try it
 
@@ -46,11 +56,9 @@ Check [API health](http://localhost:8000/api/health) for the document count, the
 Gemini guides the agent’s search through local files. SQLite stores the document catalog and chat history. Before showing an answer, the backend checks each citation and extracts the original text from the file.
 
 - [Architecture and design decisions](ARCHITECTURE.md)
-- [Benchmarks](app/benchmarks/README.md)
+- [Benchmarks](app/benchmarks/README.md) cover product questions and experimental product recommendations.
 - [Documents](docs/documents.md)
 - [Development and testing](docs/development.md)
-
-See the [requirements checklist](docs/REQUIREMENTS_CHECKLIST.md) for the assignment requirements and system design questions.
 
 ## License
 
@@ -60,8 +68,8 @@ The original code and documentation are available under the [MIT + No Capture Li
 
 **SPDX identifier** `LicenseRef-MITNC-1.1`
 
-## Data and attribution
+## Attribution
 
-The demo uses [ENERGY STAR Certified Displays](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468) data. Third-party materials and trademarks remain subject to their respective terms.
+Third-party materials and trademarks remain subject to their respective terms.
 
 This independent interview project is not an official ViewSonic product.
