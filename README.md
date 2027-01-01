@@ -1,7 +1,5 @@
 # ViewSonic AI Engineer Take-Home Assignment
 
-[中文版](docs/ViewSonic.zh-TW.html)（在 GitHub 點選 **Download raw file**，下載後用瀏覽器開啟）
-
 ViewSonic’s AI Engineer take-home assignment asks candidates to build a Gemini assistant that answers questions from public documents and shows the passages supporting each answer.
 
 The assignment leaves the topic open. I chose ViewSonic product support and built an agent that helps users look up display specifications, compare models and verify answers against the original documents.
