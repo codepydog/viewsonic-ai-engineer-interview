@@ -135,6 +135,8 @@ The best way to balance cost and performance is to benchmark the actual use case
 
 ## 3.4 Framework
 
+### Agent framework
+
 The first question is whether to use a framework at all. A community can implement new techniques that the team can reuse. AI coding tools also reduce the effort of writing a small custom implementation. That matters when a framework change would require patching its source or waiting for a pull request review.
 
 I considered the features this agent needs, community activity, the team's learning curve and how easily the team could change the search behavior.
@@ -152,6 +154,13 @@ I considered the features this agent needs, community activity, the team's learn
 | [Strands Agents](https://strandsagents.com/docs/user-guide/concepts/model-providers/gemini/) | Provides a simple agent loop with Python tools and Gemini support | I would need to verify how it handles session history and tool output limits |
 
 **Decision.** I chose **Agno** for its built-in SQLite sessions, tool limits and active [community](https://github.com/agno-agi/agno/discussions). My previous experience with Agno also reduced the learning time for this prototype. Agno manages the conversation and tool loop. The [document tools](app/backend/agent/search.py) implement pagination and line selection independently of session storage.
+
+### Web frameworks
+
+| Choice | Why it fits | Alternatives considered |
+| --- | --- | --- |
+| ✓ FastAPI | Pydantic validates questions before the agent runs. An async endpoint streams progress while Gemini works. | Flask would need separate request validation. Django's admin and ORM add little when Agno already manages chat storage. |
+| ✓ React | The same message component renders citations and product cards for live replies and restored chats. | Plain JavaScript would require more manual updates as chat state changes. Server-rendered templates would still need client-side code for progress updates and temporary keys. |
 
 # 4. Failure Cases
 
@@ -221,7 +230,9 @@ Beyond the five cases in the assignment, I considered risks common to agent syst
 
 # 5. Latency
 
-I measured the time from submitting a question to receiving the complete response or an error. Of 22 timed requests, three ran in a browser and 19 used FastAPI TestClient. All used the live Gemini API and predate the switch from Agno Workspace to GNU grep for keyword search.
+The [latest English benchmark](docs/experiments.md#timing-and-usage) measured a median of **2.26 seconds** for five support questions and **30.10 seconds** for ten discovery turns, including failures. Five discovery turns timed out. Timings run from submission to the complete response or error, including work outside the 30-second agent deadline.
+
+The chart below breaks down an earlier set of 22 live Gemini requests, recorded before the switch from Agno Workspace to GNU grep. Three ran in a browser and 19 used FastAPI TestClient.
 
 ![Elapsed time by activity for 22 requests, including one timeout and four HTTP 429 responses](docs/assets/request-timeline.png)
 
@@ -248,7 +259,7 @@ To see how often users experience long waits, I would repeat the same questions 
 | Option | What to test |
 | --- | --- |
 | Model selection | Compare Gemini models on direct lookups, follow-up questions and product comparisons. Check which models respond consistently across repeated runs. |
-| Prompt caching | The [Prompt Cache Hit Rate](docs/experiments.md#prompt-cache-hit-rate) was 53.36% across 15 turns. Compare latency and input cost on repeated runs of the same questions to isolate the effect of reuse. |
+| Prompt caching | Prompt Cache Hit Rate was [48.34% in the English run](docs/experiments.md#timing-and-usage) and [53.36% in the earlier mixed-language run](docs/experiments.md#prompt-cache-hit-rate), measured by input tokens. Repeat identical prompts to isolate the effect on latency and input cost. |
 | Response caching | Reuse verified answers only for identical, standalone questions. Invalidate cached answers when the source documents change. |
 
 See [Experiments](docs/experiments.md#all-recorded-request-times) for the measurement method and individual timings.
@@ -261,9 +272,16 @@ For this analysis, 100 times the load means 100 times as many questions per minu
 
 ## 6.1 Potential Bottlenecks
 
-**The first likely limit is the shared Gemini quota.** The test account allowed 15 calls per minute. In a [five-question run](docs/experiments.md#rate-limits), the agent averaged 3.2 calls per question. That leaves room for roughly 4.7 questions per minute across all instances. I would size the production quota using observed peak demand and the cost per resolved question.
+**The first likely limit is the shared Gemini quota.** The [test account](docs/experiments.md#rate-limits) allowed 15 calls per minute across all instances. The [latest English benchmark](docs/experiments.md#timing-and-usage) shows how much the question mix matters. Starting from one question per minute, a 100× increase would require the following model call rates.
 
-For example, a baseline of one question per minute would become 100 questions per minute, requiring about 320 Gemini calls per minute at that mix. At a hypothetical mean of six seconds per question, that implies ten concurrent questions on average at steady load. These are planning examples. A burst of 100 simultaneous questions would put much more pressure on the service.
+| English benchmark workload | Observed Gemini calls | Calls per question | Estimated calls/min at 100 questions/min |
+| --- | ---: | ---: | ---: |
+| Support only | 18 over 5 turns | 3.60 | 360 |
+| Support and discovery combined | 89 over 15 turns | 5.93 | ≈593 |
+
+The [earlier paced support trial](docs/experiments.md#rate-limits) averaged 3.2 calls per question. The estimates above use the newer run and include calls made before failures. Successful throughput still needs a load test.
+
+At 100 questions per minute, the combined run's mean duration of 15.73 seconds implies about 26 active requests on average if response times hold and quota is sufficient. A burst of 100 simultaneous questions would need more headroom. I would size the production quota using observed peak demand and cost per resolved question.
 
 With sufficient quota, I would address conversation consistency before adding replicas. The current application prevents overlapping turns only within one process. Two replicas could answer the same conversation out of order.
 
@@ -321,7 +339,7 @@ Documents change less often than users read them. I would transfer files when de
 
 ### Auto Scaling
 
-Gemini calls accounted for [92.7% of total wait time across completed requests](#51-observations). CPU usage can stay low while a task waits for Gemini.
+In the [earlier latency study](#51-observations), Gemini calls accounted for 92.7% of total wait time across 17 completed requests. CPU usage can stay low while a task waits for Gemini.
 
 | Primary metric | Design consideration |
 | --- | --- |
