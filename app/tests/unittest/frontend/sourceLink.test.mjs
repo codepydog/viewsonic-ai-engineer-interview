@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cardLink, sourceLink } from '../../../frontend/src/sourceLink.ts'
+import { cardLink, energyStarRecord, sourceLink } from '../../../frontend/src/sourceLink.ts'
 
 const url = 'https://example.org/display'
+
+test('only ENERGY STAR display pages with numeric IDs get a full record link', () => {
+  const page = 'https://www.energystar.gov/productfinder/product/certified-displays/details/'
+  const href = sourceLink(page + '4511323', '| Maximum Power Delivery (W) | 90 |')
+  assert.equal(energyStarRecord(href), 'https://data.energystar.gov/resource/qbg3-d468.json?pd_id=4511323')
+  assert.equal(energyStarRecord(page + '123?pd_id=999'), undefined)
+  assert.equal(energyStarRecord(url + '/4511323'), undefined)
+})
 
 test('a product card links only to matching HTTPS citations and combines their highlights', () => {
   const card = { path: 'display.md', url }

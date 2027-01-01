@@ -1,6 +1,8 @@
 # Documents
 
-The local demo uses 247 ViewSonic records from the [ENERGY STAR Certified Displays dataset](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468). The [VP2768A record](https://www.energystar.gov/productfinder/product/certified-displays/details/4511323) supports the first two questions in the [demo](../README.md#try-it). Product manuals, FAQs and warranty policies are pending redistribution clearance.
+The local demo uses 247 ViewSonic records from the [ENERGY STAR Certified Displays dataset](https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468). Product manuals, FAQs and warranty policies are pending redistribution clearance.
+
+For the first two [demo questions](../README.md#try-it), the [VP2768A product page](https://www.energystar.gov/productfinder/product/certified-displays/details/4511323) shows the resolution but omits charging power. Select **Full record (JSON)** to check `maximum_power_delivery_w` in the [official dataset](https://data.energystar.gov/resource/qbg3-d468.json?pd_id=4511323). Both links use the same certification ID. The app searches the bundled snapshot, so later updates to the live dataset may differ.
 
 ## Bundled collection
 
